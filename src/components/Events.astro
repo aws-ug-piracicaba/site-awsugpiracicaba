@@ -51,16 +51,7 @@ import { site } from '../data/site.config';
     container.appendChild(wrapper);
   }
 
-  function renderEvents(events, heading) {
-    container.innerHTML = '';
-
-    if (heading) {
-      const note = document.createElement('p');
-      note.className = 'events-note';
-      note.textContent = heading;
-      container.appendChild(note);
-    }
-
+  function buildGrid(events) {
     const grid = document.createElement('div');
     grid.className = 'events-grid';
 
@@ -102,7 +93,38 @@ import { site } from '../data/site.config';
       grid.appendChild(card);
     }
 
-    container.appendChild(grid);
+    return grid;
+  }
+
+  function buildSection(heading, events) {
+    const section = document.createElement('div');
+    section.className = 'events-subsection';
+
+    const title = document.createElement('h3');
+    title.className = 'events-subheading';
+    title.textContent = heading;
+    section.appendChild(title);
+
+    section.appendChild(buildGrid(events));
+
+    return section;
+  }
+
+  function renderSplit(upcoming, past) {
+    container.innerHTML = '';
+
+    if (upcoming.length > 0) {
+      container.appendChild(buildSection('Próximos encontros', upcoming));
+    } else {
+      const note = document.createElement('p');
+      note.className = 'events-note';
+      note.textContent = 'Nenhum evento marcado no momento.';
+      container.appendChild(note);
+    }
+
+    if (past.length > 0) {
+      container.appendChild(buildSection('Já aconteceu', past));
+    }
   }
 
   async function load() {
@@ -121,13 +143,12 @@ import { site } from '../data/site.config';
       const upcoming = data.events?.upcoming ?? [];
       const past = data.events?.past ?? [];
 
-      if (upcoming.length > 0) {
-        renderEvents(upcoming, null);
-      } else if (past.length > 0) {
-        renderEvents(past, 'Nenhum evento marcado no momento. Relembre os últimos encontros:');
-      } else {
+      if (upcoming.length === 0 && past.length === 0) {
         renderEmpty('Nenhum evento no momento.');
+        return;
       }
+
+      renderSplit(upcoming, past);
     } catch {
       renderEmpty('Não foi possível carregar os eventos agora.');
     }
