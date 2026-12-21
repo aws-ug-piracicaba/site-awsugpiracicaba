@@ -274,11 +274,10 @@ html[data-theme='dark'] .icon-moon { display: none; }
 }
 
 .events-subheading {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text);
   margin-bottom: 1.25rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);
@@ -323,9 +322,10 @@ html[data-theme='dark'] .icon-moon { display: none; }
 }
 
 .events-note {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text);
   margin-bottom: 1rem;
 }
 
