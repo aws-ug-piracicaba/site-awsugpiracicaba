@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site.config';
+---
+
+<section class="section wrap" id="historia">
+  <div class="section-heading">
+    <p class="kicker">NOSSA HISTÓRIA</p>
+    <h2>Quem somos</h2>
+  </div>
+  <div class="history-card">
+    {site.history.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+</section>

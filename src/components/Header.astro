@@ -1,0 +1,17 @@
+---
+import { site } from '../data/site.config';
+---
+
+<header class="site-header wrap">
+  <a class="brand" href="#inicio" aria-label={`${site.groupName} — início`}>
+    <img src="/logo.svg" alt={site.groupName} />
+    <span>{site.shortName}</span>
+  </a>
+  <nav aria-label="Navegação principal">
+    <a href="#historia">História</a>
+    <a href="#eventos">Eventos</a>
+    <a href="#call-for-papers">Call for Papers</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <a href="#call-for-papers" class="button primary header-cta">Quero palestrar</a>
+</header>

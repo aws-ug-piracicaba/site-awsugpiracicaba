@@ -1,0 +1,31 @@
+// Tudo que muda de um User Group para o outro mora aqui.
+// Forkou o projeto para o seu grupo? Comece editando este arquivo e trocando
+// a logo em public/.
+
+export const site = {
+  groupName: 'AWS User Group Piracicaba',
+  shortName: 'AWS UG Piracicaba',
+  tagline: 'Comunidade de nuvem em Piracicaba e região.',
+
+  // Usado em <title>, meta description e compartilhamento em redes sociais.
+  description:
+    'Comunidade AWS User Group Piracicaba: eventos, troca de conhecimento sobre nuvem e Call for Papers aberto para quem quer palestrar.',
+
+  history: [
+    'O AWS User Group Piracicaba nasceu da vontade de reunir quem trabalha ou estuda computação em nuvem na região para trocar experiência, aprender junto e fortalecer a comunidade tech local.',
+    'Realizamos encontros periódicos com palestras técnicas, cases reais e espaço para quem está dando os primeiros passos na AWS. Todo mundo é bem-vindo — de quem nunca abriu o console até quem vive de arquitetura na nuvem.',
+  ],
+
+  social: {
+    instagram: 'https://instagram.com/awsugpiracicaba',
+    linkedin: 'https://linkedin.com/company/aws-user-group-piracicaba',
+  },
+
+  contactEmail: 'contato@awsugpiracicaba.com.br',
+
+  meetup: {
+    // urlname do grupo no meetup.com (a parte final da URL do grupo).
+    urlname: 'aws-user-group-piracicaba',
+    groupUrl: 'https://www.meetup.com/aws-user-group-piracicaba/',
+  },
+} as const;
