@@ -279,9 +279,20 @@ html[data-theme='dark'] .icon-moon { display: none; }
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.5rem;
+  overflow: hidden;
   text-decoration: none;
   display: block;
+}
+
+.event-card .event-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.event-card .event-card-body {
+  padding: 1.5rem;
 }
 
 .event-card .event-date {

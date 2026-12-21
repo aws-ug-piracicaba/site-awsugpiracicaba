@@ -71,21 +71,34 @@ import { site } from '../data/site.config';
       card.target = '_blank';
       card.rel = 'noopener';
 
+      if (event.photoUrl) {
+        const photo = document.createElement('img');
+        photo.className = 'event-photo';
+        photo.src = event.photoUrl;
+        photo.alt = '';
+        photo.loading = 'lazy';
+        card.appendChild(photo);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'event-card-body';
+
       const date = document.createElement('p');
       date.className = 'event-date';
       date.textContent = event.dateTime ? dateFormatter.format(new Date(event.dateTime)) : '';
-      card.appendChild(date);
+      body.appendChild(date);
 
       const title = document.createElement('h3');
       title.textContent = event.title;
-      card.appendChild(title);
+      body.appendChild(title);
 
       if (event.venueName) {
         const venue = document.createElement('p');
         venue.textContent = event.venueName;
-        card.appendChild(venue);
+        body.appendChild(venue);
       }
 
+      card.appendChild(body);
       grid.appendChild(card);
     }
 

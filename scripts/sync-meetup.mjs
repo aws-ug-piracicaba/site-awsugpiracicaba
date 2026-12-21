@@ -48,12 +48,14 @@ function mapEvents(state, connection) {
     .filter(Boolean)
     .map((event) => {
       const venue = resolveRef(state, event.venue);
+      const photo = resolveRef(state, event.displayPhoto);
       return {
         id: event.id,
         title: event.title,
         eventUrl: event.eventUrl,
         dateTime: event.dateTime,
         venueName: venue?.name ?? (event.isOnline ? 'Online' : null),
+        photoUrl: photo?.highResUrl ?? null,
       };
     });
 }
