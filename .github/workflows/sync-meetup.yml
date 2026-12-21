@@ -18,7 +18,21 @@ jobs:
 
       - run: npm ci
 
-      - run: node scripts/sync-meetup.mjs
+      - name: Check Supabase secrets
+        id: secrets_check
+        run: |
+          if [ -n "${{ secrets.SUPABASE_URL }}" ] && [ -n "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Avisar que os secrets não estão configurados (template ainda não forkado/configurado)
+        if: steps.secrets_check.outputs.configured != 'true'
+        run: echo "[sync-meetup] SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY não configurados ainda — pulando sync (normal num template recém-forkado). Veja o passo 4 do SETUP.md."
+
+      - if: steps.secrets_check.outputs.configured == 'true'
+        run: node scripts/sync-meetup.mjs
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
