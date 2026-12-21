@@ -100,7 +100,11 @@ python3 scripts/make-favicon.py public/logo.png public/favicon.png \
 Depois de gerar, rode `npm run dev` e confira nos dois temas (claro e
 escuro) que a logo não tem nenhuma faixa branca sobrando ao redor — se tiver,
 ajuste `--threshold` do primeiro script (baixe o valor se sobrou fundo, suba
-se cortou parte da arte).
+se cortou parte da arte). Confira também se o texto da logo continua
+legível no tema escuro (sem a página branca atrás, só lê bem se a própria
+arte já tiver contraste — texto escuro solto, sem nenhum fundo próprio,
+some; se acontecer, peça pra quem é dono da marca uma versão com uma caixa
+de fundo sólida atrás do texto, em vez de recriar isso aqui).
 
 ## 4. 👤🤖 Call for Papers (Supabase — grátis)
 
@@ -202,7 +206,8 @@ Gera a pasta `dist/` com arquivos estáticos prontos.
 
 ## 8. Checklist antes de divulgar o site
 
-- [ ] Tema claro e escuro — logo sem faixa branca sobrando no escuro.
+- [ ] Tema claro e escuro — logo sem faixa branca sobrando e com o texto
+      ainda legível no escuro.
 - [ ] Enviar uma proposta de teste pelo Call for Papers e confirmar que
       aparece em **Table Editor → speaker_submissions** no Supabase.
 - [ ] Rodar o GitHub Action "Sync Meetup data" manualmente uma vez e
