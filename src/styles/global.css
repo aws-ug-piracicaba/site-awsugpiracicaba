@@ -480,6 +480,11 @@ html[data-theme='dark'] .icon-moon { display: none; }
   color: var(--text);
 }
 
+.contact-icon {
+  flex-shrink: 0;
+  color: var(--purple);
+}
+
 .footer {
   border-top: 1px solid var(--border);
   padding-block: 2.5rem;
