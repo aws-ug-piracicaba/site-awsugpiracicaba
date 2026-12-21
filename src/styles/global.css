@@ -137,9 +137,6 @@ a {
 .brand-logo-chip {
   display: inline-flex;
   align-items: center;
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 0.5rem 0.85rem;
 }
 
 .brand-logo-chip img {
@@ -270,7 +267,13 @@ html[data-theme='dark'] .icon-moon { display: none; }
 }
 
 .events-subsection + .events-subsection {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
+}
+
+.events-divider {
+  margin: 2.5rem 0;
+  border: none;
+  border-top: 1px solid var(--border);
 }
 
 .events-subheading {
@@ -279,8 +282,6 @@ html[data-theme='dark'] .icon-moon { display: none; }
   font-size: 1.1rem;
   color: var(--text);
   margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
 }
 
 .events-grid {

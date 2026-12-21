@@ -123,6 +123,10 @@ import { site } from '../data/site.config';
     }
 
     if (past.length > 0) {
+      const divider = document.createElement('hr');
+      divider.className = 'events-divider';
+      container.appendChild(divider);
+
       container.appendChild(buildSection('Já aconteceu', past));
     }
   }
