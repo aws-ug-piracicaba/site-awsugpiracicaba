@@ -19,9 +19,7 @@ const { title = site.groupName, description = site.description } = Astro.props;
     <script is:inline>
       (function () {
         var saved = localStorage.getItem('theme');
-        var theme = saved === 'light' || saved === 'dark'
-          ? saved
-          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'light';
         document.documentElement.dataset.theme = theme;
       })();
     </script>

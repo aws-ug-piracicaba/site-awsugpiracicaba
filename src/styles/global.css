@@ -1,28 +1,29 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --bg: #0b0b0f;
-  --bg-raised: #15151b;
-  --border: #26262f;
-  --text: #f5f3ef;
-  --text-muted: #a8a6a0;
-  --orange: #fe7b02;
-  --pink: #f858bc;
-  --purple: #575ecf;
-  --success: #7ee787;
-  --error: #ff8a8a;
-  --radius: 10px;
-  --wrap: 1100px;
-}
-
-html[data-theme='light'] {
+  /* Clean (claro) é o tema padrão do site. */
   --bg: #f7f6f3;
   --bg-raised: #ffffff;
   --border: #e4e2dc;
   --text: #17171c;
   --text-muted: #5c5a53;
+  --orange: #fe7b02;
+  --pink: #f858bc;
+  --purple: #575ecf;
   --success: #1a7f37;
   --error: #c0392b;
+  --radius: 10px;
+  --wrap: 1100px;
+}
+
+html[data-theme='dark'] {
+  --bg: #0b0b0f;
+  --bg-raised: #15151b;
+  --border: #26262f;
+  --text: #f5f3ef;
+  --text-muted: #a8a6a0;
+  --success: #7ee787;
+  --error: #ff8a8a;
 }
 
 html,
@@ -137,12 +138,12 @@ a {
   display: inline-flex;
   align-items: center;
   background: #ffffff;
-  border-radius: 8px;
-  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  padding: 0.5rem 0.85rem;
 }
 
 .brand-logo-chip img {
-  height: 26px;
+  height: 44px;
   width: auto;
   display: block;
 }
@@ -170,10 +171,10 @@ a {
   border-color: var(--purple);
 }
 
-.icon-moon { display: none; }
+.icon-sun { display: none; }
 
-html[data-theme='light'] .icon-sun { display: none; }
-html[data-theme='light'] .icon-moon { display: block; }
+html[data-theme='dark'] .icon-sun { display: block; }
+html[data-theme='dark'] .icon-moon { display: none; }
 
 .site-header nav {
   display: flex;
