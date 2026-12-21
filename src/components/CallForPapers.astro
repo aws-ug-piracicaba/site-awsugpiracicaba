@@ -115,7 +115,9 @@
     }
 
     const submitButton = form.querySelector<HTMLButtonElement>('.submit-button')!;
+    const originalButtonText = submitButton.textContent;
     submitButton.disabled = true;
+    submitButton.textContent = 'Enviando...';
     status.textContent = '';
     status.className = 'form-status';
 
@@ -133,18 +135,24 @@
       consent: data.get('consent') === 'on',
     };
 
-    const { error } = await supabase.from('speaker_submissions').insert(payload);
+    try {
+      const { error } = await supabase.from('speaker_submissions').insert(payload);
 
-    if (error) {
+      if (error) {
+        status.textContent = 'Algo deu errado ao enviar. Tenta de novo em instantes.';
+        status.classList.add('error');
+        return;
+      }
+
+      status.textContent = 'Recebemos sua proposta! Em breve entraremos em contato.';
+      status.classList.add('success');
+      form.reset();
+    } catch {
       status.textContent = 'Algo deu errado ao enviar. Tenta de novo em instantes.';
       status.classList.add('error');
+    } finally {
       submitButton.disabled = false;
-      return;
+      submitButton.textContent = originalButtonText;
     }
-
-    status.textContent = 'Recebemos sua proposta! Em breve entraremos em contato.';
-    status.classList.add('success');
-    form.reset();
-    submitButton.disabled = false;
   });
 </script>

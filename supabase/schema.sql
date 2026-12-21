@@ -26,3 +26,22 @@ create policy "public can insert with consent"
   for insert
   to anon
   with check (consent = true);
+
+-- Cache dos dados públicos do Meetup (descrição do grupo + eventos),
+-- sincronizado periodicamente por scripts/sync-meetup.mjs (rodando via
+-- GitHub Actions, usando a service role key — nunca a anon key).
+-- O site lê essa tabela direto do navegador (anon, somente leitura).
+create table if not exists public.group_content (
+  id text primary key,
+  about_text text,
+  events jsonb not null default '{}'::jsonb,
+  synced_at timestamptz not null default now()
+);
+
+alter table public.group_content enable row level security;
+
+create policy "public can read group content"
+  on public.group_content
+  for select
+  to anon
+  using (true);

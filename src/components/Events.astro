@@ -1,15 +1,5 @@
 ---
 import { site } from '../data/site.config';
-import { fetchUpcomingMeetupEvents } from '../lib/meetup';
-
-const { configured, events, error } = await fetchUpcomingMeetupEvents(site.meetup.urlname);
-
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 ---
 
 <section class="section wrap" id="eventos">
@@ -18,37 +8,117 @@ const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
     <h2>Eventos no Meetup</h2>
   </div>
 
-  {
-    events.length > 0 ? (
-      <div class="events-grid">
-        {events.map((event) => (
-          <a class="event-card" href={event.eventUrl} target="_blank" rel="noopener">
-            <p class="event-date">{dateFormatter.format(new Date(event.dateTime))}</p>
-            <h3>{event.title}</h3>
-            {event.venueName && <p>{event.venueName}</p>}
-          </a>
-        ))}
-      </div>
-    ) : (
-      <div class="events-empty">
-        {!configured ? (
-          <p>
-            Integração com o Meetup ainda não configurada. Veja o <code>SETUP.md</code> para
-            conectar a API e exibir os próximos eventos aqui automaticamente.
-          </p>
-        ) : error ? (
-          <p>Não foi possível buscar os eventos agora ({error}).</p>
-        ) : (
-          <p>Nenhum evento futuro no momento.</p>
-        )}
-        <p>
-          Enquanto isso, acompanhe tudo direto no{' '}
-          <a href={site.meetup.groupUrl} target="_blank" rel="noopener">
-            grupo no Meetup
-          </a>
-          .
-        </p>
-      </div>
-    )
-  }
+  <div id="events-content" data-meetup-url={site.meetup.groupUrl}>
+    <div class="events-empty">
+      <p>Carregando os próximos eventos…</p>
+    </div>
+  </div>
 </section>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const container = document.getElementById('events-content');
+  const meetupGroupUrl = container.dataset.meetupUrl;
+
+  const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  function renderEmpty(message) {
+    container.innerHTML = '';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'events-empty';
+
+    const p1 = document.createElement('p');
+    p1.textContent = message;
+    wrapper.appendChild(p1);
+
+    const p2 = document.createElement('p');
+    p2.append('Enquanto isso, acompanhe tudo direto no ');
+    const link = document.createElement('a');
+    link.href = meetupGroupUrl;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'grupo no Meetup';
+    p2.append(link, '.');
+    wrapper.appendChild(p2);
+
+    container.appendChild(wrapper);
+  }
+
+  function renderEvents(events, heading) {
+    container.innerHTML = '';
+
+    if (heading) {
+      const note = document.createElement('p');
+      note.className = 'events-note';
+      note.textContent = heading;
+      container.appendChild(note);
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'events-grid';
+
+    for (const event of events) {
+      const card = document.createElement('a');
+      card.className = 'event-card';
+      card.href = event.eventUrl;
+      card.target = '_blank';
+      card.rel = 'noopener';
+
+      const date = document.createElement('p');
+      date.className = 'event-date';
+      date.textContent = event.dateTime ? dateFormatter.format(new Date(event.dateTime)) : '';
+      card.appendChild(date);
+
+      const title = document.createElement('h3');
+      title.textContent = event.title;
+      card.appendChild(title);
+
+      if (event.venueName) {
+        const venue = document.createElement('p');
+        venue.textContent = event.venueName;
+        card.appendChild(venue);
+      }
+
+      grid.appendChild(card);
+    }
+
+    container.appendChild(grid);
+  }
+
+  async function load() {
+    try {
+      const { data, error } = await supabase
+        .from('group_content')
+        .select('events')
+        .eq('id', 'main')
+        .maybeSingle();
+
+      if (error || !data) {
+        renderEmpty('Ainda não temos eventos sincronizados aqui.');
+        return;
+      }
+
+      const upcoming = data.events?.upcoming ?? [];
+      const past = data.events?.past ?? [];
+
+      if (upcoming.length > 0) {
+        renderEvents(upcoming, null);
+      } else if (past.length > 0) {
+        renderEvents(past, 'Nenhum evento marcado no momento. Relembre os últimos encontros:');
+      } else {
+        renderEmpty('Nenhum evento no momento.');
+      }
+    } catch {
+      renderEmpty('Não foi possível carregar os eventos agora.');
+    }
+  }
+
+  load();
+</script>

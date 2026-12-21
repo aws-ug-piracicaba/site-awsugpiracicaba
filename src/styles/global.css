@@ -296,6 +296,13 @@ html[data-theme='dark'] .icon-moon { display: none; }
   margin-bottom: 0.4rem;
 }
 
+.events-note {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
 .events-empty {
   background: var(--bg-raised);
   border: 1px dashed var(--border);

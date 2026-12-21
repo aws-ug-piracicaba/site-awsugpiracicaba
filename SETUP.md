@@ -37,26 +37,40 @@ O formulário salva direto no Supabase, sem precisar de backend.
 Sem isso configurado, o formulário continua no ar mas mostra erro ao
 enviar — configure antes de divulgar o site.
 
-## 4. Eventos do Meetup (opcional — exige Meetup Pro)
+## 4. Eventos e "Quem somos" vindos do Meetup (sem precisar de Pro)
 
-A API do Meetup só funciona para quem tem assinatura Pro. Sem isso, a
-seção de eventos mostra um aviso simpático e o site funciona normalmente.
+Não usamos a API oficial do Meetup (ela exige assinatura Pro). Em vez
+disso, um script lê a página pública do grupo, extrai a descrição e os
+eventos, e grava no Supabase — o site lê essa tabela direto do navegador,
+sempre com o dado mais recente, sem precisar rebuildar.
 
-Se você tem Pro:
-
-1. No painel do Meetup Pro, crie um app OAuth2 e gere um **access token**.
-2. Cole no `.env`:
+1. No SQL Editor do Supabase, confirme que rodou `supabase/schema.sql`
+   inteiro (ele também cria a tabela `group_content`, usada aqui).
+2. Pegue a **service role key** do seu projeto Supabase (Settings → API —
+   é diferente da anon key, e nunca deve ir para o `.env` público nem para
+   o navegador).
+3. No GitHub, vá em **Settings → Secrets and variables → Actions** do
+   repositório e crie dois secrets:
    ```
-   MEETUP_ACCESS_TOKEN=...
+   SUPABASE_URL=https://xxxx.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=ey...
    ```
-3. Rebuilde o site (`npm run build`) para os eventos aparecerem — essa
-   busca acontece na hora do build, não em tempo real, então rebuilde de
-   vez em quando (manualmente, ou configure seu host para rebuildar
-   periodicamente) para manter a agenda atualizada.
+4. O workflow `.github/workflows/sync-meetup.yml` já roda 3x por dia
+   automaticamente. Para rodar na hora (sem esperar o cron), vá na aba
+   **Actions** do repositório → "Sync Meetup data" → **Run workflow**.
+5. Para testar localmente: `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... MEETUP_URLNAME=seu-grupo node scripts/sync-meetup.mjs`.
 
-Com isso configurado, a seção "Quem somos" também passa a usar
-automaticamente o texto de **"Sobre nós"** cadastrado no seu grupo do
-Meetup, em vez do texto fixo em `site.config.ts`.
+Se o grupo mudar de urlname no Meetup, atualize `meetup.urlname` em
+`src/data/site.config.ts` — o workflow usa esse mesmo valor por padrão
+(ou defina a variável `MEETUP_URLNAME` no workflow para outro grupo).
+
+Se o Meetup mudar a estrutura interna da página, o script falha (sem
+sobrescrever o cache) e a aba Actions mostra o erro — é só reportar/ajustar
+o parser em `scripts/sync-meetup.mjs`.
+
+Se um dia o grupo tiver Meetup Pro, dá pra trocar este script por uma
+chamada à API GraphQL oficial — o destino (tabela `group_content` no
+Supabase) continua o mesmo, só muda como ela é preenchida.
 
 ## 5. Deploy
 
