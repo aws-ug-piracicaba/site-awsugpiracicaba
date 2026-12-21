@@ -25,7 +25,7 @@ export const site = {
 
   meetup: {
     // urlname do grupo no meetup.com (a parte final da URL do grupo).
-    urlname: 'aws-user-group-piracicaba',
-    groupUrl: 'https://www.meetup.com/aws-user-group-piracicaba/',
+    urlname: 'aws-ug-regiao-metropolitana-de-piracicaba',
+    groupUrl: 'https://www.meetup.com/pt-br/aws-ug-regiao-metropolitana-de-piracicaba/',
   },
 } as const;
