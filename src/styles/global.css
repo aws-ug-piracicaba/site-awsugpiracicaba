@@ -511,3 +511,26 @@ html[data-theme='dark'] .icon-moon { display: none; }
   .form-grid { grid-template-columns: 1fr; }
   .contact-section { grid-template-columns: 1fr; }
 }
+
+/* Google Website Translator: keep it working invisibly, no banner/top offset. */
+#google_translate_element {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.goog-te-banner-frame,
+.skiptranslate > iframe {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+body.translated-ltr,
+body.translated-rtl {
+  margin-top: 0 !important;
+}

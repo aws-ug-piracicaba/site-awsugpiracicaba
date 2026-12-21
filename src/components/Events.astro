@@ -151,6 +151,8 @@ import { site } from '../data/site.config';
       renderSplit(upcoming, past);
     } catch {
       renderEmpty('Não foi possível carregar os eventos agora.');
+    } finally {
+      window.__ugRetranslate?.();
     }
   }
 

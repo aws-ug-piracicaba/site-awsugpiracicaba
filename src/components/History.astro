@@ -45,6 +45,8 @@ import { site } from '../data/site.config';
         p.textContent = text;
         container.appendChild(p);
       }
+
+      window.__ugRetranslate?.();
     } catch {
       // Falha de rede: mantém o texto fixo já renderizado.
     }

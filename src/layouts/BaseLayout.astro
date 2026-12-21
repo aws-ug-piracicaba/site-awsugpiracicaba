@@ -26,5 +26,62 @@ const { title = site.groupName, description = site.description } = Astro.props;
   </head>
   <body>
     <slot />
+
+    <div id="google_translate_element"></div>
+    <script is:inline>
+      (function () {
+        var SITE_LANG = 'pt';
+
+        function detectTargetLang() {
+          var saved = localStorage.getItem('ug-translate-lang');
+          if (saved === 'off') return null;
+          if (saved) return saved;
+          var lang = (navigator.language || navigator.userLanguage || SITE_LANG).toLowerCase();
+          var short = lang.split('-')[0];
+          return short === SITE_LANG ? null : short;
+        }
+
+        window.__ugTranslateTarget = detectTargetLang();
+
+        function applyTranslation() {
+          var select = document.querySelector('.goog-te-combo');
+          if (select && window.__ugTranslateTarget) {
+            select.value = window.__ugTranslateTarget;
+            select.dispatchEvent(new Event('change'));
+            return true;
+          }
+          return false;
+        }
+
+        // Re-run after content fetched from Supabase (events, about text) replaces
+        // the DOM, since Google Translate only reliably scans the page once on load.
+        window.__ugRetranslate = function () {
+          if (!window.__ugTranslateTarget) return;
+          applyTranslation();
+        };
+
+        window.googleTranslateElementInit = function () {
+          new google.translate.TranslateElement(
+            { pageLanguage: SITE_LANG, autoDisplay: false },
+            'google_translate_element',
+          );
+
+          if (!window.__ugTranslateTarget) return;
+
+          var tries = 0;
+          var interval = setInterval(function () {
+            tries += 1;
+            if (applyTranslation() || tries > 40) {
+              clearInterval(interval);
+            }
+          }, 250);
+        };
+      })();
+    </script>
+    <script
+      is:inline
+      src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+      async
+    ></script>
   </body>
 </html>
