@@ -54,6 +54,10 @@ Se você tem Pro:
    vez em quando (manualmente, ou configure seu host para rebuildar
    periodicamente) para manter a agenda atualizada.
 
+Com isso configurado, a seção "Quem somos" também passa a usar
+automaticamente o texto de **"Sobre nós"** cadastrado no seu grupo do
+Meetup, em vez do texto fixo em `site.config.ts`.
+
 ## 5. Deploy
 
 Build de produção:

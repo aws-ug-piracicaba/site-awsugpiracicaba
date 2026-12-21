@@ -1,5 +1,8 @@
 ---
 import { site } from '../data/site.config';
+import { fetchMeetupGroupAbout } from '../lib/meetup';
+
+const { description } = await fetchMeetupGroupAbout(site.meetup.urlname);
 ---
 
 <section class="section wrap" id="historia">
@@ -8,6 +11,12 @@ import { site } from '../data/site.config';
     <h2>Quem somos</h2>
   </div>
   <div class="history-card">
-    {site.history.map((paragraph) => <p>{paragraph}</p>)}
+    {
+      description ? (
+        <div set:html={description} />
+      ) : (
+        site.history.map((paragraph) => <p>{paragraph}</p>)
+      )
+    }
   </div>
 </section>
