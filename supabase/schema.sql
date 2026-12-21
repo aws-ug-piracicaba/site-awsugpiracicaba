@@ -21,6 +21,7 @@ create table if not exists public.speaker_submissions (
 
 alter table public.speaker_submissions enable row level security;
 
+drop policy if exists "public can insert with consent" on public.speaker_submissions;
 create policy "public can insert with consent"
   on public.speaker_submissions
   for insert
@@ -40,6 +41,7 @@ create table if not exists public.group_content (
 
 alter table public.group_content enable row level security;
 
+drop policy if exists "public can read group content" on public.group_content;
 create policy "public can read group content"
   on public.group_content
   for select

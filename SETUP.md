@@ -1,9 +1,48 @@
 # Setup
 
-Site estático (Astro). Builda para HTML/CSS/JS puro — sobe em qualquer
-hospedagem: FTP tradicional, Vercel, Netlify, Cloudflare Pages, GitHub Pages.
+Este repositório é um template: landing page de um AWS User Group (história,
+eventos do Meetup, Call for Papers contínuo, redes sociais e contato), pronta
+para outro grupo copiar e colocar no ar com o mínimo de esforço manual.
 
-## 1. Instalar e rodar localmente
+É um site estático (Astro) — builda para HTML/CSS/JS puro e sobe em qualquer
+hospedagem: FTP tradicional (ex.: King Host), Vercel, Netlify, Cloudflare
+Pages, GitHub Pages. Tudo que tem custo (Supabase, GitHub Actions, Vercel)
+roda no free tier.
+
+O que já vem pronto, sem nenhuma configuração:
+
+- **Tema claro/escuro** com ícone no topo (claro é o padrão).
+- **Tradução automática** para o idioma do navegador do visitante (widget do
+  Google, roda sozinho, sem botão nem banner visível).
+- Ícones de Instagram, LinkedIn e e-mail na seção de contato.
+
+O que precisa dos *seus* dados (coberto passo a passo abaixo): nome do grupo,
+história, redes sociais, e-mail, logo, e as integrações com Supabase e
+Meetup.
+
+## Use o Claude para fazer a maior parte disso por você
+
+Esse README foi escrito para ser seguido por um agente (Claude Code, ou o
+Claude dentro deste mesmo repositório) com acesso ao projeto. Ele consegue
+editar os arquivos, rodar os scripts e fazer os commits — só as etapas que
+exigem clicar em painéis de terceiros (criar conta no Supabase/Vercel, por
+exemplo) dependem de você. Cada seção abaixo está marcada:
+
+- 🤖 **Claude faz** — você só precisa fornecer a informação pedida.
+- 👤 **Só você faz** — ação em um painel de terceiro; depois volte e cole o
+  resultado para o Claude continuar.
+
+Prompt sugerido para colar na primeira mensagem de uma sessão nova:
+
+> Dei fork neste repositório (site AWS User Group) para o nosso grupo,
+> **[nome do seu User Group]**, em **[sua cidade/UF]**. Nosso grupo no Meetup é
+> **[URL do grupo no Meetup]**. Siga o SETUP.md deste projeto e me guie por
+> todas as etapas: as que você consegue fazer sozinho (editar arquivos, rodar
+> scripts, commitar), faça; nas que dependem de mim (criar conta em algum
+> serviço, colar uma chave), me diga exatamente o que fazer e espere eu
+> responder antes de seguir. Vou te mandar o logo do grupo em seguida.
+
+## 1. 🤖 Instalar e rodar localmente
 
 ```bash
 npm install
@@ -13,68 +52,134 @@ npm run dev
 
 Abre em `http://localhost:4321`.
 
-## 2. Trocar os dados do seu grupo
+## 2. 🤖 Dados do grupo
 
-Edite `src/data/site.config.ts`: nome do grupo, história, redes sociais,
-e-mail de contato e o `urlname` do seu grupo no Meetup.
+Edite `src/data/site.config.ts`:
 
-Troque o logo em `public/logo.svg` (e `public/favicon.svg`) pelo logo real
-do seu User Group.
+```ts
+export const site = {
+  groupName: 'AWS User Group <Cidade>',
+  shortName: 'AWS UG <Cidade>',
+  tagline: '...',
+  description: '...',       // <title>, meta description, compartilhamento
+  history: ['...', '...'],  // parágrafos; só aparecem se o Meetup (passo 4)
+                             // ainda não tiver "sobre nós" sincronizado
+  social: { instagram: '...', linkedin: '...' },
+  contactEmail: '...',
+  meetup: {
+    urlname: '...',    // a parte final da URL do grupo no Meetup
+    groupUrl: '...',   // URL completa do grupo
+  },
+} as const;
+```
 
-## 3. Call for Papers (Supabase — grátis)
+## 3. 🤖 Logo e favicon
 
-O formulário salva direto no Supabase, sem precisar de backend.
+Precisa de duas coisas, a partir da arte do seu grupo:
 
-1. Crie um projeto grátis em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, rode o conteúdo de `supabase/schema.sql`.
-3. Em **Settings → API**, copie a **Project URL** e a **anon public key**.
-4. Cole no `.env`:
+- `public/logo.png` — a logo completa (como aparece no cabeçalho do site).
+- `public/favicon.png` — um recorte **circular**, só do símbolo/ícone da
+  marca, sem texto (texto fica ilegível no tamanho de favicon).
+
+Mande para o Claude o arquivo de logo em PNG (resolução maior possível). Dois
+scripts já prontos cuidam do resto (precisam de `pip install pillow numpy
+scipy`, uso único, não entra no site publicado):
+
+```bash
+# 1) remove o fundo da página (mantém caixas/brancos que são parte do
+#    desenho da própria logo, só tira o fundo que toca a borda da imagem):
+python3 scripts/process-logo.py caminho/para/logo-original.png public/logo.png
+
+# 2) gera o favicon circular a partir só do símbolo (sem o texto do nome
+#    da cidade) — o Claude abre a imagem, identifica visualmente o
+#    retângulo do símbolo e passa as coordenadas em --crop:
+python3 scripts/make-favicon.py public/logo.png public/favicon.png \
+  --crop LEFT TOP RIGHT BOTTOM
+```
+
+Depois de gerar, rode `npm run dev` e confira nos dois temas (claro e
+escuro) que a logo não tem nenhuma faixa branca sobrando ao redor — se tiver,
+ajuste `--threshold` do primeiro script (baixe o valor se sobrou fundo, suba
+se cortou parte da arte).
+
+## 4. 👤🤖 Call for Papers (Supabase — grátis)
+
+O formulário grava direto no Supabase, sem backend próprio.
+
+1. 👤 Crie um projeto grátis em [supabase.com](https://supabase.com).
+2. 👤 No **SQL Editor** do projeto, cole e rode o conteúdo de
+   `supabase/schema.sql` deste repositório.
+3. 👤 Copie a **Project URL** e a **anon public key** (ou, na notação nova do
+   Supabase, a **publishable key**, `sb_publishable_...`) e cole aqui no
+   chat — essas duas são seguras para compartilhar, não são segredo. Ficam em
+   **Settings → API**; se o painel não mostrar essa página (Supabase mudou
+   essa tela algumas vezes), procure por **Project Settings → Data API** ou
+   **Integrations → Data API**.
+4. 🤖 Claude coloca essas duas em `.env` (local) e te diz exatamente quais
+   variáveis configurar na hospedagem (passo 7):
    ```
    PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
    PUBLIC_SUPABASE_ANON_KEY=ey...
    ```
 
-Sem isso configurado, o formulário continua no ar mas mostra erro ao
-enviar — configure antes de divulgar o site.
+Sem isso, o formulário continua no ar mas mostra erro ao enviar — configure
+antes de divulgar o site.
 
-## 4. Eventos e "Quem somos" vindos do Meetup (sem precisar de Pro)
+## 5. 👤🤖 Eventos e "Quem somos" vindos do Meetup (sem precisar de Pro)
 
-Não usamos a API oficial do Meetup (ela exige assinatura Pro). Em vez
-disso, um script lê a página pública do grupo, extrai a descrição e os
-eventos, e grava no Supabase — o site lê essa tabela direto do navegador,
-sempre com o dado mais recente, sem precisar rebuildar.
+Não é usada a API oficial do Meetup (exige assinatura Pro). Em vez disso, um
+script lê a página pública do grupo, extrai a descrição e os eventos, e grava
+no Supabase — o site lê essa tabela direto do navegador, sempre com o dado
+mais recente, sem precisar rebuildar.
 
-1. No SQL Editor do Supabase, confirme que rodou `supabase/schema.sql`
-   inteiro (ele também cria a tabela `group_content`, usada aqui).
-2. Pegue a **service role key** do seu projeto Supabase (Settings → API —
-   é diferente da anon key, e nunca deve ir para o `.env` público nem para
-   o navegador).
-3. No GitHub, vá em **Settings → Secrets and variables → Actions** do
-   repositório e crie dois secrets:
+1. Confirme que o passo 4.2 rodou `supabase/schema.sql` inteiro (ele também
+   cria a tabela `group_content`, usada aqui).
+2. 👤 Pegue a **service role key** (ou, na notação nova, a **secret key**,
+   `sb_secret_...`) na mesma tela do passo 4.3 — é diferente da
+   anon/publishable key, e **nunca** deve ir para o `.env` público nem para
+   o navegador; cole-a direto no GitHub no próximo passo, não aqui no chat.
+3. 👤 No GitHub, em **Settings → Secrets and variables → Actions** do
+   repositório, crie dois secrets:
    ```
    SUPABASE_URL=https://xxxx.supabase.co
    SUPABASE_SERVICE_ROLE_KEY=ey...
    ```
-4. O workflow `.github/workflows/sync-meetup.yml` já roda 3x por dia
-   automaticamente. Para rodar na hora (sem esperar o cron), vá na aba
-   **Actions** do repositório → "Sync Meetup data" → **Run workflow**.
-5. Para testar localmente: `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... MEETUP_URLNAME=seu-grupo node scripts/sync-meetup.mjs`.
+4. 🤖/👤 O workflow `.github/workflows/sync-meetup.yml` já roda 3x por dia
+   sozinho. Para rodar na hora (sem esperar o cron): aba **Actions** do
+   repositório → "Sync Meetup data" → **Run workflow** (ou peça ao Claude
+   para disparar via `gh api .../dispatches`, se ele tiver acesso ao repo).
+5. Para testar localmente:
+   ```bash
+   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... MEETUP_URLNAME=seu-grupo node scripts/sync-meetup.mjs
+   ```
 
 Se o grupo mudar de urlname no Meetup, atualize `meetup.urlname` em
-`src/data/site.config.ts` — o workflow usa esse mesmo valor por padrão
-(ou defina a variável `MEETUP_URLNAME` no workflow para outro grupo).
+`src/data/site.config.ts` — o workflow usa esse mesmo valor por padrão (ou
+defina a variável `MEETUP_URLNAME` no workflow para outro grupo).
 
-Se o Meetup mudar a estrutura interna da página, o script falha (sem
-sobrescrever o cache) e a aba Actions mostra o erro — é só reportar/ajustar
-o parser em `scripts/sync-meetup.mjs`.
+Se o Meetup mudar a estrutura interna da página, o script falha **sem
+sobrescrever o cache** (os dados antigos continuam no ar) e a aba Actions
+mostra o erro — é só reportar/ajustar o parser em `scripts/sync-meetup.mjs`.
 
-Se um dia o grupo tiver Meetup Pro, dá pra trocar este script por uma
+Se um dia o grupo tiver Meetup Pro, dá para trocar este script por uma
 chamada à API GraphQL oficial — o destino (tabela `group_content` no
 Supabase) continua o mesmo, só muda como ela é preenchida.
 
-## 5. Deploy
+## 6. 🤖 Tema e tradução automática — nada a configurar
 
-Build de produção:
+- O toggle de tema (claro/escuro) no cabeçalho já funciona, com claro como
+  padrão; a escolha do visitante fica salva no navegador dele.
+- O site se traduz sozinho para o idioma do navegador de quem visita
+  (widget público do Google, sem custo e sem precisar de chave): um
+  visitante com o navegador em inglês vê o site em inglês, automaticamente,
+  sem clicar em nada. Conteúdo carregado depois (eventos, "quem somos" vindo
+  do Meetup) é re-traduzido assim que aparece na tela.
+- Para desativar manualmente em um navegador específico (ex.: teste), rode
+  no console: `localStorage.setItem('ug-translate-lang', 'off')` e recarregue.
+
+## 7. 👤 Deploy
+
+🤖 Build de produção:
 
 ```bash
 npm run build
@@ -82,15 +187,51 @@ npm run build
 
 Gera a pasta `dist/` com arquivos estáticos prontos.
 
-- **Hospedagem tradicional (ex.: King Host)**: suba o conteúdo de `dist/`
-  por FTP/cPanel.
-- **Vercel / Netlify / Cloudflare Pages**: conecte o repositório, comando
-  de build `npm run build`, pasta de saída `dist`. Configure as variáveis
-  de ambiente do passo 3 (e 4, se usar) no painel da hospedagem.
-- **GitHub Pages**: publique o conteúdo de `dist/` numa branch `gh-pages`
+- **Vercel / Netlify / Cloudflare Pages (recomendado, mais simples)**: 👤
+  conecte o repositório pelo painel, comando de build `npm run build`, pasta
+  de saída `dist`. 👤 Configure lá as variáveis de ambiente do passo 4
+  (`PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`) — **variáveis novas só
+  valem a partir do próximo build**, então depois de adicioná-las, dispare um
+  redeploy manual.
+- **Hospedagem tradicional (ex.: King Host)**: 👤 suba o conteúdo de `dist/`
+  por FTP/cPanel. Como não há variáveis de ambiente de servidor aqui, as
+  `PUBLIC_*` do passo 4 precisam estar no `.env` **antes** de rodar
+  `npm run build` localmente (elas são embutidas no HTML/JS gerado).
+- **GitHub Pages**: 👤 publique o conteúdo de `dist/` numa branch `gh-pages`
   ou via Actions.
+
+## 8. Checklist antes de divulgar o site
+
+- [ ] Tema claro e escuro — logo sem faixa branca sobrando no escuro.
+- [ ] Enviar uma proposta de teste pelo Call for Papers e confirmar que
+      aparece em **Table Editor → speaker_submissions** no Supabase.
+- [ ] Rodar o GitHub Action "Sync Meetup data" manualmente uma vez e
+      confirmar que "Quem somos" e os eventos aparecem no site (próximos e
+      passados, em subseções separadas).
+- [ ] Trocar o navegador para outro idioma (ou `navigator.language` via
+      devtools) e confirmar que o site traduz sozinho.
+- [ ] Redes sociais e e-mail reais em `site.config.ts` (não os de exemplo).
+
+## Problemas comuns (já vistos e resolvidos nesse projeto)
+
+- **Formulário não dá erro nem sucesso ao enviar** → variáveis
+  `PUBLIC_SUPABASE_*` não configuradas na hospedagem, ou configuradas mas
+  sem redeploy depois.
+- **GitHub Action falha com "Could not find the table 'public.group_content'"**
+  → o SQL do passo 4.2/5.1 não foi rodado (ou foi rodado antes de o projeto
+  ter essa tabela — rode `supabase/schema.sql` de novo, ele usa
+  `create table if not exists`, é seguro repetir).
+- **Vercel avisa "Remove the public framework prefix..." ao adicionar
+  `PUBLIC_SUPABASE_URL`** → esperado; essas variáveis são para o navegador
+  mesmo. Marque como tipo **Config**, não **Secret**.
+- **Projeto duplicado/vazio na Vercel** → se conectou o repositório mais de
+  uma vez sem perceber, confira qual projeto tem deployments de verdade
+  (**Deployments** não vazio) antes de configurar variáveis — é nele que
+  elas precisam estar.
 
 ## Forkando para outro User Group
 
-Esse repositório foi feito para ser copiado. Dê fork, siga os passos 1 a 5
-com os dados do seu grupo, e você tem um site no ar.
+Esse repositório foi feito para ser copiado — de preferência para uma conta
+ou organização própria do grupo (não a conta pessoal de quem configurou),
+assim o site não fica preso a uma pessoa específica. Dê fork, siga os passos
+1 a 7 com os dados do seu grupo, e você tem um site no ar.

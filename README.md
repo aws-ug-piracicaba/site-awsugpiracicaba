@@ -13,6 +13,10 @@ Veja [SETUP.md](./SETUP.md) para instalar, configurar e publicar.
 
 - [Astro](https://astro.build) — build estático, roda em qualquer host.
 - [Supabase](https://supabase.com) — grava as inscrições do Call for Papers
-  direto do navegador (free tier).
-- [Meetup GraphQL API](https://www.meetup.com/api/guide) — eventos buscados
-  em build time (opcional, requer Meetup Pro).
+  direto do navegador, e guarda os dados do Meetup já sincronizados (free
+  tier).
+- Sincronização com o Meetup via GitHub Action (não depende de Meetup Pro):
+  um script lê a página pública do grupo 3x ao dia e grava eventos e "sobre
+  nós" no Supabase — veja o passo 5 do [SETUP.md](./SETUP.md).
+- Tradução automática para o idioma do navegador do visitante e tema
+  claro/escuro, sem nenhuma configuração.
