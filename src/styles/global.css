@@ -9,8 +9,25 @@
   --orange: #fe7b02;
   --pink: #f858bc;
   --purple: #575ecf;
+  --success: #7ee787;
+  --error: #ff8a8a;
   --radius: 10px;
   --wrap: 1100px;
+}
+
+html[data-theme='light'] {
+  --bg: #f7f6f3;
+  --bg-raised: #ffffff;
+  --border: #e4e2dc;
+  --text: #17171c;
+  --text-muted: #5c5a53;
+  --success: #1a7f37;
+  --error: #c0392b;
+}
+
+html,
+body {
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 * {
@@ -116,10 +133,47 @@ a {
   font-size: 1.05rem;
 }
 
-.brand img {
-  height: 32px;
-  width: auto;
+.brand-logo-chip {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
 }
+
+.brand-logo-chip img {
+  height: 26px;
+  width: auto;
+  display: block;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--purple);
+}
+
+.icon-moon { display: none; }
+
+html[data-theme='light'] .icon-sun { display: none; }
+html[data-theme='light'] .icon-moon { display: block; }
 
 .site-header nav {
   display: flex;
@@ -154,7 +208,7 @@ a {
   gap: 0.4rem;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.75rem;
-  color: #7ee787;
+  color: var(--success);
   margin-bottom: 1rem;
 }
 
@@ -162,7 +216,7 @@ a {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #7ee787;
+  background: var(--success);
 }
 
 .hero-actions {
@@ -364,8 +418,8 @@ a {
   text-align: center;
 }
 
-.form-status.success { color: #7ee787; }
-.form-status.error { color: #ff8a8a; }
+.form-status.success { color: var(--success); }
+.form-status.error { color: var(--error); }
 
 .contact-section {
   display: grid;
