@@ -3,6 +3,95 @@
 -- segurança: qualquer pessoa pode ENVIAR uma proposta (insert), ninguém
 -- de fora consegue LER as propostas dos outros (sem policy de select).
 
+-- Precisa vir primeiro no arquivo: as policies "admins can ..." mais abaixo
+-- chamam public.is_admin(), que só pode ser referenciada em CREATE POLICY se
+-- já existir no banco nesse ponto do script (senão: "function public.is_admin
+-- does not exist").
+
+-- Perfil de cada usuário do painel (nome de exibição, avatar) — cada um só
+-- enxerga e edita o próprio perfil. A senha e o e-mail de login continuam
+-- no Supabase Auth, não aqui; isso é só o "complemento" do perfil.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  display_name text,
+  avatar_emoji text not null default '🙂',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "users can read own profile" on public.profiles;
+create policy "users can read own profile"
+  on public.profiles
+  for select
+  to authenticated
+  using (auth.uid() = id);
+
+drop policy if exists "users can insert own profile" on public.profiles;
+create policy "users can insert own profile"
+  on public.profiles
+  for insert
+  to authenticated
+  with check (auth.uid() = id);
+
+drop policy if exists "users can update own profile" on public.profiles;
+create policy "users can update own profile"
+  on public.profiles
+  for update
+  to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Quem é admin de verdade. Essencial: a policy "users can update own
+-- profile" acima restringe qual LINHA (a própria), não quais COLUNAS — sem o
+-- trigger abaixo, qualquer usuário autenticado poderia só fazer
+-- `upsert({id: auth.uid(), is_admin: true})` e virar admin na própria mão.
+-- Achado no regressivo (AUPS-18): autocadastro de conta aberto no projeto
+-- Supabase, combinado com o painel/policies anteriores que só checavam
+-- "authenticated" (não "é admin"), permitia isso pra qualquer visitante.
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+
+-- `security definer` + search_path fixo: função roda com privilégio do dono
+-- (não do chamador), então ler profiles aqui não reaplica a RLS da própria
+-- tabela — sem isso, usar esta função DENTRO de uma policy de profiles
+-- causaria recursão infinita.
+create or replace function public.is_admin(user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce((select is_admin from public.profiles where id = user_id), false);
+$$;
+
+create or replace function public.lock_profiles_is_admin()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+  -- Roda pra qualquer escrita que passe pela API do Supabase (PostgREST usa
+  -- o role "anon" ou "authenticated"); uma sessão rodada direto no SQL
+  -- Editor do dashboard usa outro role e não cai aqui — é assim que o
+  -- próprio responsável promove um admin de verdade (veja instrução no
+  -- card AUPS-18).
+  if current_setting('role', true) in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.is_admin := false;
+    elsif tg_op = 'UPDATE' then
+      new.is_admin := old.is_admin;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_lock_is_admin on public.profiles;
+create trigger profiles_lock_is_admin
+  before insert or update on public.profiles
+  for each row execute function public.lock_profiles_is_admin();
+
 create table if not exists public.speaker_submissions (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -204,86 +293,6 @@ create policy "admins can manage campaigns"
   using (public.is_admin(auth.uid()))
   with check (public.is_admin(auth.uid()));
 
--- Perfil de cada usuário do painel (nome de exibição, avatar) — cada um só
--- enxerga e edita o próprio perfil. A senha e o e-mail de login continuam
--- no Supabase Auth, não aqui; isso é só o "complemento" do perfil.
-create table if not exists public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
-  display_name text,
-  avatar_emoji text not null default '🙂',
-  updated_at timestamptz not null default now()
-);
-
-alter table public.profiles enable row level security;
-
-drop policy if exists "users can read own profile" on public.profiles;
-create policy "users can read own profile"
-  on public.profiles
-  for select
-  to authenticated
-  using (auth.uid() = id);
-
-drop policy if exists "users can insert own profile" on public.profiles;
-create policy "users can insert own profile"
-  on public.profiles
-  for insert
-  to authenticated
-  with check (auth.uid() = id);
-
-drop policy if exists "users can update own profile" on public.profiles;
-create policy "users can update own profile"
-  on public.profiles
-  for update
-  to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
-
--- Quem é admin de verdade. Essencial: a policy "users can update own
--- profile" acima restringe qual LINHA (a própria), não quais COLUNAS — sem o
--- trigger abaixo, qualquer usuário autenticado poderia só fazer
--- `upsert({id: auth.uid(), is_admin: true})` e virar admin na própria mão.
--- Achado no regressivo (AUPS-18): autocadastro de conta aberto no projeto
--- Supabase, combinado com o painel/policies anteriores que só checavam
--- "authenticated" (não "é admin"), permitia isso pra qualquer visitante.
-alter table public.profiles add column if not exists is_admin boolean not null default false;
-
--- `security definer` + search_path fixo: função roda com privilégio do dono
--- (não do chamador), então ler profiles aqui não reaplica a RLS da própria
--- tabela — sem isso, usar esta função DENTRO de uma policy de profiles
--- causaria recursão infinita.
-create or replace function public.is_admin(user_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $$
-  select coalesce((select is_admin from public.profiles where id = user_id), false);
-$$;
-
-create or replace function public.lock_profiles_is_admin()
-returns trigger
-language plpgsql
-set search_path = public, pg_temp
-as $$
-begin
-  -- Roda pra qualquer escrita que passe pela API do Supabase (PostgREST usa
-  -- o role "anon" ou "authenticated"); uma sessão rodada direto no SQL
-  -- Editor do dashboard usa outro role e não cai aqui — é assim que o
-  -- próprio responsável promove um admin de verdade (veja instrução no
-  -- card AUPS-18).
-  if current_setting('role', true) in ('anon', 'authenticated') then
-    if tg_op = 'INSERT' then
-      new.is_admin := false;
-    elsif tg_op = 'UPDATE' then
-      new.is_admin := old.is_admin;
-    end if;
-  end if;
-  return new;
-end;
-$$;
-
-drop trigger if exists profiles_lock_is_admin on public.profiles;
-create trigger profiles_lock_is_admin
-  before insert or update on public.profiles
-  for each row execute function public.lock_profiles_is_admin();
+-- Tabela profiles, is_admin() e o trigger que trava a coluna contra
+-- auto-escalonamento já foram criados no topo deste arquivo (precisam vir
+-- antes das policies "admins can ..." acima, que chamam public.is_admin()).
