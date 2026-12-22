@@ -228,7 +228,12 @@ etapas; hoje tem:
   revisar e enviar manualmente. Nada é enviado automaticamente, e só
   alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
   não expõe e-mail de membro nenhum.
-- **Dashboard** — tela inicial do painel (pra onde o login leva). Mostra o
+- **Campanhas** — cadastro de campanhas de crescimento (nome, tipo de meta
+  "Pessoas" ou "Eventos", valor atual, meta, data início e fim). As que
+  estiverem dentro do período aparecem como "ativas", com progresso, no
+  Dashboard.
+- **Dashboard** — tela inicial do painel (pra onde o login leva). Mostra as
+  campanhas ativas no momento (se houver alguma cadastrada em Campanhas), o
   total atual de membros do grupo no Meetup e um gráfico da evolução desse
   total ao longo do tempo, capturado automaticamente 1x por dia desde que
   esta versão entrou no ar (não existe histórico retroativo — o Meetup não

@@ -164,3 +164,27 @@ create policy "authenticated can read newsletter subscribers"
   for select
   to authenticated
   using (true);
+
+-- Campanhas de crescimento (ex.: "dobrar membros em 30 dias"), cadastradas
+-- e geridas só pelo painel (/admin/campanhas) — não tem leitura pública,
+-- o Dashboard que mostra as ativas também é parte do painel autenticado.
+create table if not exists public.campaigns (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null,
+  goal_type text not null check (goal_type in ('pessoas', 'eventos')),
+  current_value int not null default 0,
+  goal_value int not null,
+  start_date date not null,
+  end_date date not null
+);
+
+alter table public.campaigns enable row level security;
+
+drop policy if exists "authenticated can manage campaigns" on public.campaigns;
+create policy "authenticated can manage campaigns"
+  on public.campaigns
+  for all
+  to authenticated
+  using (true)
+  with check (true);

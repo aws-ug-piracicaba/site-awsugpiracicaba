@@ -18,6 +18,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     longo do tempo.
   </p>
 
+  <div id="campaigns-content"></div>
+
   <div id="dashboard-content">
     <p class="admin-loading">Carregando métricas…</p>
   </div>
@@ -26,7 +28,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     import { supabase } from '../../lib/supabase';
 
     type HistoryRow = { date: string; member_count: number };
+    type Campaign = {
+      id: string;
+      name: string;
+      goal_type: 'pessoas' | 'eventos';
+      current_value: number;
+      goal_value: number;
+      start_date: string;
+      end_date: string;
+    };
 
+    const GOAL_LABEL: Record<Campaign['goal_type'], string> = {
+      pessoas: 'Pessoas',
+      eventos: 'Eventos',
+    };
+
+    const campaignsContent = document.getElementById('campaigns-content')!;
     const content = document.getElementById('dashboard-content')!;
 
     function formatDate(isoDate: string) {
@@ -182,18 +199,57 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       hitArea.addEventListener('pointerleave', hideTooltip);
     }
 
-    async function load() {
-      const { data, error } = await supabase
-        .from('member_count_history')
-        .select('date, member_count')
-        .order('date', { ascending: true });
+    function renderCampaigns(campaigns: Campaign[]) {
+      const today = new Date().toISOString().slice(0, 10);
+      const active = campaigns.filter((c) => today >= c.start_date && today <= c.end_date);
 
-      if (error) {
+      if (active.length === 0) {
+        campaignsContent.innerHTML = '';
+        return;
+      }
+
+      campaignsContent.innerHTML = `
+        <h2 class="mailing-section-title">Campanhas ativas</h2>
+        <div class="stat-row">
+          ${active
+            .map((c) => {
+              const pct = Math.min(100, Math.round((c.current_value / c.goal_value) * 100));
+              return `
+            <div class="stat-tile">
+              <span class="stat-label">${escapeHtml(c.name)}</span>
+              <span class="stat-value" style="font-size: 1.5rem;">${c.current_value.toLocaleString('pt-BR')} / ${c.goal_value.toLocaleString('pt-BR')}</span>
+              <span class="stat-meta">${GOAL_LABEL[c.goal_type]} · até ${formatDate(c.end_date)} · ${pct}%</span>
+              <div class="progress-track" style="margin-top: 0.5rem; margin-bottom: 0;"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+            </div>
+          `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function escapeHtml(value: string) {
+      const div = document.createElement('div');
+      div.textContent = value;
+      return div.innerHTML;
+    }
+
+    async function load() {
+      const [historyResult, campaignsResult] = await Promise.all([
+        supabase.from('member_count_history').select('date, member_count').order('date', { ascending: true }),
+        supabase.from('campaigns').select('*'),
+      ]);
+
+      if (!campaignsResult.error && campaignsResult.data) {
+        renderCampaigns(campaignsResult.data as Campaign[]);
+      }
+
+      if (historyResult.error) {
         content.innerHTML = '<p class="admin-empty-state">Não foi possível carregar as métricas agora.</p>';
         return;
       }
 
-      const rows = (data ?? []) as HistoryRow[];
+      const rows = (historyResult.data ?? []) as HistoryRow[];
       if (rows.length === 0) renderEmpty();
       else if (rows.length === 1) renderSingle(rows[0]);
       else renderChart(rows);
