@@ -26,6 +26,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/escape-html';
 
     type HistoryRow = { date: string; member_count: number };
     type Campaign = {
@@ -226,12 +227,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             .join('')}
         </div>
       `;
-    }
-
-    function escapeHtml(value: string) {
-      const div = document.createElement('div');
-      div.textContent = value;
-      return div.innerHTML;
     }
 
     async function load() {

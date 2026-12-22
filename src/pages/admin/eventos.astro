@@ -65,6 +65,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/escape-html';
 
     type ManualEvent = {
       id: string;
@@ -92,12 +93,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         hour: '2-digit',
         minute: '2-digit',
       });
-    }
-
-    function escapeHtml(value: string) {
-      const div = document.createElement('div');
-      div.textContent = value;
-      return div.innerHTML;
     }
 
     function showForm() {

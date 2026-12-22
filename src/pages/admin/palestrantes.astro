@@ -23,6 +23,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/escape-html';
 
     type Submission = {
       id: string;
@@ -68,12 +69,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         month: '2-digit',
         year: 'numeric',
       });
-    }
-
-    function escapeHtml(value: string) {
-      const div = document.createElement('div');
-      div.textContent = value;
-      return div.innerHTML;
     }
 
     function renderCard(submission: Submission): string {

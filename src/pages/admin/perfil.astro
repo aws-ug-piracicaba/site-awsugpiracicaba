@@ -27,6 +27,7 @@ const AVATAR_OPTIONS = ['🙂', '🦾', '🚀', '☁️', '🧠', '🐘', '🦊'
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/escape-html';
 
     type Profile = { id: string; display_name: string | null; avatar_emoji: string };
 
@@ -39,11 +40,11 @@ const AVATAR_OPTIONS = ['🙂', '🦾', '🚀', '☁️', '🧠', '🐘', '🦊'
           <div class="form-grid">
             <div class="field full">
               <label for="email">E-mail</label>
-              <input id="email" type="email" value="${email}" disabled />
+              <input id="email" type="email" value="${escapeHtml(email)}" disabled />
             </div>
             <div class="field full">
               <label for="display_name">Nome de exibição</label>
-              <input id="display_name" name="display_name" maxlength="80" placeholder="Como quer aparecer no painel" value="${profile.display_name ?? ''}" />
+              <input id="display_name" name="display_name" maxlength="80" placeholder="Como quer aparecer no painel" value="${escapeHtml(profile.display_name ?? '')}" />
             </div>
             <div class="field full">
               <label>Avatar</label>
@@ -122,7 +123,6 @@ const AVATAR_OPTIONS = ['🙂', '🦾', '🚀', '☁️', '🧠', '🐘', '🦊'
 
         profileStatus.textContent = 'Perfil atualizado.';
         profileStatus.classList.add('success');
-        window.dispatchEvent(new CustomEvent('admin-profile-updated'));
       });
 
       const passwordForm = document.getElementById('password-form') as HTMLFormElement;

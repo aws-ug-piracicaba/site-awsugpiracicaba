@@ -58,6 +58,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { escapeHtml } from '../../lib/escape-html';
 
     type Recipient = { id: string; email: string; label: string; badge: string; badgeClass: string };
 
@@ -86,12 +87,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     let subscribers: Subscriber[] = [];
     let currentFilter: 'pending' | 'approved' | 'rejected' | 'all' = 'approved';
     const selected = new Map<string, string>(); // id -> email
-
-    function escapeHtml(value: string) {
-      const div = document.createElement('div');
-      div.textContent = value;
-      return div.innerHTML;
-    }
 
     function updateSummary() {
       const n = selected.size;
