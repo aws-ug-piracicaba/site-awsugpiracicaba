@@ -214,9 +214,16 @@ etapas; hoje tem:
 - **Palestrantes** — lista as propostas do Call for Papers, filtra por
   status (pendente/aprovado/rejeitado), e deixa aprovar, rejeitar ou anotar
   cada uma, sem precisar do Supabase.
+- **Eventos** — cadastra eventos de outras redes (Sympla, Eventbrite,
+  Instagram, etc.) que não vêm do Meetup. Eles aparecem misturados com os
+  eventos sincronizados do Meetup na seção pública "Eventos no Meetup",
+  ordenados pela data, com uma etiqueta indicando a origem quando não é o
+  Meetup. Os eventos do Meetup continuam só de leitura aqui — eles são
+  sobrescritos a cada sync automático, então editá-los aqui não faria
+  diferença.
 
-(Eventos, Mailing e Dashboard ainda não existem — vêm em versões futuras
-deste template.)
+(Mailing e Dashboard ainda não existem — vêm em versões futuras deste
+template.)
 
 Para habilitar:
 

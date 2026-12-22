@@ -56,6 +56,7 @@ function mapEvents(state, connection) {
         dateTime: event.dateTime,
         venueName: venue?.name ?? (event.isOnline ? 'Online' : null),
         photoUrl: photo?.highResUrl ?? null,
+        source: 'Meetup',
       };
     });
 }

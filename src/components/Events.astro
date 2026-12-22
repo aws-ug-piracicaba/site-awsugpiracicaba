@@ -85,7 +85,14 @@ import { site } from '../data/site.config';
 
       if (event.venueName) {
         const venue = document.createElement('p');
-        venue.textContent = event.venueName;
+        venue.textContent =
+          event.source && event.source !== 'Meetup'
+            ? `${event.venueName} · via ${event.source}`
+            : event.venueName;
+        body.appendChild(venue);
+      } else if (event.source && event.source !== 'Meetup') {
+        const venue = document.createElement('p');
+        venue.textContent = `via ${event.source}`;
         body.appendChild(venue);
       }
 
@@ -131,21 +138,40 @@ import { site } from '../data/site.config';
     }
   }
 
+  function mapManualEvent(row) {
+    return {
+      title: row.title,
+      eventUrl: row.event_url,
+      dateTime: row.date_time,
+      venueName: row.venue_name,
+      photoUrl: row.photo_url,
+      source: row.source,
+    };
+  }
+
   async function load() {
     try {
-      const { data, error } = await supabase
-        .from('group_content')
-        .select('events')
-        .eq('id', 'main')
-        .maybeSingle();
+      const [{ data, error }, manualResult] = await Promise.all([
+        supabase.from('group_content').select('events').eq('id', 'main').maybeSingle(),
+        supabase.from('manual_events').select('*'),
+      ]);
 
       if (error || !data) {
         renderEmpty('Ainda não temos eventos sincronizados aqui.');
         return;
       }
 
-      const upcoming = data.events?.upcoming ?? [];
-      const past = data.events?.past ?? [];
+      const now = Date.now();
+      const manualEvents = (manualResult.data ?? []).map(mapManualEvent);
+      const manualUpcoming = manualEvents.filter((e) => new Date(e.dateTime).getTime() >= now);
+      const manualPast = manualEvents.filter((e) => new Date(e.dateTime).getTime() < now);
+
+      const upcoming = [...(data.events?.upcoming ?? []), ...manualUpcoming].sort(
+        (a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime(),
+      );
+      const past = [...(data.events?.past ?? []), ...manualPast].sort(
+        (a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime(),
+      );
 
       if (upcoming.length === 0 && past.length === 0) {
         renderEmpty('Nenhum evento no momento.');

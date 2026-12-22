@@ -83,3 +83,36 @@ create policy "public can read group content"
   for select
   to anon
   using (true);
+
+-- Eventos inseridos à mão pelo painel (/admin/eventos) — de outras redes
+-- além do Meetup, ou qualquer ajuste manual. Fica numa tabela separada de
+-- propósito: group_content.events é sobrescrita inteira a cada sync do
+-- Meetup, então um evento manual guardado lá seria apagado no próximo
+-- sync. O site mescla as duas fontes na hora de mostrar (veja Events.astro).
+create table if not exists public.manual_events (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  title text not null,
+  date_time timestamptz not null,
+  event_url text,
+  venue_name text,
+  photo_url text,
+  source text not null default 'Outro'
+);
+
+alter table public.manual_events enable row level security;
+
+drop policy if exists "public can read manual events" on public.manual_events;
+create policy "public can read manual events"
+  on public.manual_events
+  for select
+  to anon
+  using (true);
+
+drop policy if exists "authenticated can manage manual events" on public.manual_events;
+create policy "authenticated can manage manual events"
+  on public.manual_events
+  for all
+  to authenticated
+  using (true)
+  with check (true);
