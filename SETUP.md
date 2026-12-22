@@ -221,9 +221,14 @@ etapas; hoje tem:
   Meetup. Os eventos do Meetup continuam só de leitura aqui — eles são
   sobrescritos a cada sync automático, então editá-los aqui não faria
   diferença.
+- **Mailing** — lista os candidatos do Call for Papers, deixa selecionar
+  destinatários e escrever assunto/mensagem, e abre o Gmail (conta
+  `aws.ug.rmp@gmail.com`) numa nova aba já preenchido, com os destinatários
+  em cópia oculta, pra revisar e enviar manualmente. Nada é enviado
+  automaticamente, e só alcança quem já deu o e-mail diretamente (CfP) — o
+  Meetup não expõe e-mail de membro nenhum.
 
-(Mailing e Dashboard ainda não existem — vêm em versões futuras deste
-template.)
+(Dashboard ainda não existe — vem em versão futura deste template.)
 
 Para habilitar:
 

@@ -638,6 +638,14 @@ body.translated-rtl {
   max-width: 60ch;
 }
 
+.admin-note {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  max-width: 60ch;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
 .admin-form {
   background: var(--bg-raised);
   border: 1px solid var(--border);

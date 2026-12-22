@@ -1,0 +1,183 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="Mailing">
+  <div class="admin-header">
+    <div>
+      <p class="kicker">MAILING</p>
+      <h1>Disparo para candidatos do Call for Papers</h1>
+    </div>
+  </div>
+
+  <p class="admin-subtitle">
+    Esse disparo alcança só quem já deu o e-mail diretamente, ao submeter uma
+    proposta de palestra. O Meetup não expõe o e-mail dos membros do grupo a
+    terceiros — não dá pra mandar e-mail pra quem só é membro no Meetup.
+  </p>
+
+  <div class="admin-filter-tabs" role="tablist">
+    <button class="admin-filter-tab" data-status="pending" type="button">Pendentes</button>
+    <button class="admin-filter-tab active" data-status="approved" type="button">Aprovados</button>
+    <button class="admin-filter-tab" data-status="rejected" type="button">Rejeitados</button>
+    <button class="admin-filter-tab" data-status="all" type="button">Todos</button>
+  </div>
+
+  <div id="recipients-list" class="submissions-list">
+    <p class="admin-loading">Carregando candidatos…</p>
+  </div>
+
+  <form id="mailing-form" class="admin-form">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="subject">Assunto <span>*</span></label>
+        <input id="subject" name="subject" required maxlength="200" />
+      </div>
+      <div class="field full">
+        <label for="body">Mensagem <span>*</span></label>
+        <textarea id="body" name="body" rows="8" required placeholder="Olá! ..."></textarea>
+      </div>
+    </div>
+    <p class="admin-note" id="selection-summary">Nenhum destinatário selecionado.</p>
+    <div class="submission-actions">
+      <button class="button primary" id="open-gmail-button" type="submit">Abrir no Gmail</button>
+    </div>
+    <p class="admin-note">
+      O e-mail é só preparado aqui — nada é enviado automaticamente. Ao
+      clicar, abre uma nova aba do Gmail (conta aws.ug.rmp@gmail.com) já com
+      destinatários (em cópia oculta), assunto e mensagem preenchidos, pra
+      você revisar e clicar em Enviar lá.
+    </p>
+  </form>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    type Submission = {
+      id: string;
+      name: string;
+      email: string;
+      talk_title: string;
+      status: 'pending' | 'approved' | 'rejected';
+    };
+
+    const STATUS_LABEL: Record<Submission['status'], string> = {
+      pending: 'Pendente',
+      approved: 'Aprovado',
+      rejected: 'Rejeitado',
+    };
+
+    const list = document.getElementById('recipients-list')!;
+    const tabs = document.querySelectorAll<HTMLButtonElement>('.admin-filter-tab');
+    const form = document.getElementById('mailing-form') as HTMLFormElement;
+    const selectionSummary = document.getElementById('selection-summary')!;
+
+    let submissions: Submission[] = [];
+    let currentFilter: 'pending' | 'approved' | 'rejected' | 'all' = 'approved';
+    const selected = new Set<string>();
+
+    function escapeHtml(value: string) {
+      const div = document.createElement('div');
+      div.textContent = value;
+      return div.innerHTML;
+    }
+
+    function updateSummary() {
+      selectionSummary.textContent =
+        selected.size === 0
+          ? 'Nenhum destinatário selecionado.'
+          : `${selected.size} destinatário${selected.size > 1 ? 's' : ''} selecionado${selected.size > 1 ? 's' : ''}.`;
+    }
+
+    function render() {
+      const filtered =
+        currentFilter === 'all' ? submissions : submissions.filter((s) => s.status === currentFilter);
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="admin-empty-state">Nenhum candidato nesse filtro.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered
+        .map(
+          (submission) => `
+        <article class="submission-card" data-id="${submission.id}">
+          <label class="submission-summary" style="cursor: pointer;">
+            <input type="checkbox" data-select="${submission.id}" ${selected.has(submission.id) ? 'checked' : ''} style="margin-right: 0.75rem;" />
+            <div class="submission-summary-main">
+              <strong>${escapeHtml(submission.name)}</strong>
+              <span class="submission-talk-title">${escapeHtml(submission.email)}</span>
+            </div>
+            <div class="submission-summary-meta">
+              <span class="submission-badge status-${submission.status}">${STATUS_LABEL[submission.status]}</span>
+            </div>
+          </label>
+        </article>
+      `,
+        )
+        .join('');
+
+      list.querySelectorAll<HTMLInputElement>('[data-select]').forEach((checkbox) => {
+        checkbox.addEventListener('change', () => {
+          const id = checkbox.dataset.select!;
+          if (checkbox.checked) selected.add(id);
+          else selected.delete(id);
+          updateSummary();
+        });
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.status as typeof currentFilter;
+        render();
+      });
+    });
+
+    async function load() {
+      const { data, error } = await supabase
+        .from('speaker_submissions')
+        .select('id, name, email, talk_title, status')
+        .order('created_at', { ascending: false });
+
+      if (error || !data) {
+        list.innerHTML = '<p class="admin-empty-state">Não foi possível carregar os candidatos agora.</p>';
+        return;
+      }
+
+      submissions = data as Submission[];
+      render();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (selected.size === 0) {
+        alert('Selecione pelo menos um destinatário antes de abrir o Gmail.');
+        return;
+      }
+
+      const data = new FormData(form);
+      const subject = String(data.get('subject') || '');
+      const body = String(data.get('body') || '');
+      const bcc = submissions
+        .filter((s) => selected.has(s.id))
+        .map((s) => s.email)
+        .join(',');
+
+      if (!confirm(`Abrir o Gmail com ${selected.size} destinatário(s) em cópia oculta?`)) {
+        return;
+      }
+
+      const gmailUrl = new URL('https://mail.google.com/mail/?view=cm&fs=1&tf=1');
+      gmailUrl.searchParams.set('bcc', bcc);
+      gmailUrl.searchParams.set('su', subject);
+      gmailUrl.searchParams.set('body', body);
+      window.open(gmailUrl.toString(), '_blank', 'noopener');
+    });
+
+    load();
+  </script>
+</AdminLayout>
