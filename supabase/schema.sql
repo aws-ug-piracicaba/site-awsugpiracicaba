@@ -116,3 +116,24 @@ create policy "authenticated can manage manual events"
   to authenticated
   using (true)
   with check (true);
+
+-- Histórico diário do total de membros do grupo no Meetup, capturado por
+-- scripts/sync-meetup.mjs (service role key) a partir da data em que este
+-- script foi rodado pela primeira vez — não existe histórico anterior a
+-- isso, o Meetup não expõe esse dado retroativamente sem conta Pro. Uma
+-- linha por dia (upsert por `date`), mesmo rodando o sync várias vezes no
+-- mesmo dia. Só o painel administrativo (/admin/dashboard) lê essa tabela.
+create table if not exists public.member_count_history (
+  date date primary key,
+  member_count int not null,
+  captured_at timestamptz not null default now()
+);
+
+alter table public.member_count_history enable row level security;
+
+drop policy if exists "authenticated can read member count history" on public.member_count_history;
+create policy "authenticated can read member count history"
+  on public.member_count_history
+  for select
+  to authenticated
+  using (true);

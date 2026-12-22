@@ -41,6 +41,24 @@ function extractEventConnection(groupEntity, statusMarker) {
   return key ? groupEntity[key] : null;
 }
 
+// O total de membros não tem um nome de campo fixo no estado Apollo da
+// página — procura primeiro uma conexão "memberships(...)" com contagem
+// (mesmo padrão usado para eventos), depois alguns nomes de campo escalar
+// conhecidos. Se nada bater, retorna null e a captura de métricas é só
+// pulada (não derruba o resto do sync).
+function extractMemberCount(groupEntity) {
+  for (const [key, value] of Object.entries(groupEntity)) {
+    if (/^memberships\(/i.test(key) && value && typeof value === 'object') {
+      if (typeof value.count === 'number') return value.count;
+      if (typeof value.totalCount === 'number') return value.totalCount;
+    }
+  }
+  for (const key of ['memberCount', 'totalMemberCount', 'membersCount']) {
+    if (typeof groupEntity[key] === 'number') return groupEntity[key];
+  }
+  return null;
+}
+
 function mapEvents(state, connection) {
   const edges = connection?.edges ?? [];
   return edges
@@ -123,6 +141,28 @@ async function main() {
   console.log(
     `[sync-meetup] OK — about: ${aboutText ? 'sim' : 'não'}, eventos ativos: ${upcoming.length}, passados: ${past.length}`,
   );
+
+  // Métrica secundária e best-effort: se não achar ou não conseguir gravar,
+  // só avisa — não falha o sync principal (about + eventos), que já rodou
+  // com sucesso acima.
+  const memberCount = extractMemberCount(group);
+  if (memberCount == null) {
+    console.warn('[sync-meetup] Aviso: não encontrei o total de membros na página — pulando captura de métricas.');
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const { error: memberError } = await supabase.from('member_count_history').upsert({
+    date: today,
+    member_count: memberCount,
+    captured_at: new Date().toISOString(),
+  });
+
+  if (memberError) {
+    console.warn(`[sync-meetup] Aviso: falha ao gravar o total de membros: ${memberError.message}`);
+  } else {
+    console.log(`[sync-meetup] OK — total de membros hoje: ${memberCount}`);
+  }
 }
 
 main().catch((err) => fail(err?.message ?? String(err)));

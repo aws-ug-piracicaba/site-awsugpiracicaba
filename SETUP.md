@@ -227,8 +227,12 @@ etapas; hoje tem:
   em cópia oculta, pra revisar e enviar manualmente. Nada é enviado
   automaticamente, e só alcança quem já deu o e-mail diretamente (CfP) — o
   Meetup não expõe e-mail de membro nenhum.
-
-(Dashboard ainda não existe — vem em versão futura deste template.)
+- **Dashboard** — tela inicial do painel (pra onde o login leva). Mostra o
+  total atual de membros do grupo no Meetup e um gráfico da evolução desse
+  total ao longo do tempo, capturado automaticamente 1x por dia desde que
+  esta versão entrou no ar (não existe histórico retroativo — o Meetup não
+  expõe isso sem conta Pro). É uma aproximação do total acumulado, não o
+  detalhe fino de quem entrou e quem saiu.
 
 Para habilitar:
 

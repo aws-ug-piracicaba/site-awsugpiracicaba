@@ -45,7 +45,7 @@ import '../../styles/global.css';
       (async () => {
         const { data } = await supabase.auth.getSession();
         if (data.session) {
-          window.location.href = '/admin/palestrantes';
+          window.location.href = '/admin/dashboard';
         }
       })();
 
@@ -73,7 +73,7 @@ import '../../styles/global.css';
           return;
         }
 
-        window.location.href = '/admin/palestrantes';
+        window.location.href = '/admin/dashboard';
       });
     </script>
   </body>

@@ -19,7 +19,7 @@ import '../../styles/global.css';
 
       (async () => {
         const { data } = await supabase.auth.getSession();
-        window.location.href = data.session ? '/admin/palestrantes' : '/admin/login';
+        window.location.href = data.session ? '/admin/dashboard' : '/admin/login';
       })();
     </script>
   </body>
