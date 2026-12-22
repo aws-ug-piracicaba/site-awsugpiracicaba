@@ -239,6 +239,9 @@ etapas; hoje tem:
   esta versão entrou no ar (não existe histórico retroativo — o Meetup não
   expõe isso sem conta Pro). É uma aproximação do total acumulado, não o
   detalhe fino de quem entrou e quem saiu.
+- **Perfil** — clicando no próprio nome/e-mail no rodapé do menu lateral,
+  abre `/admin/perfil`: nome de exibição e avatar (aparecem no menu),
+  troca de senha. O e-mail de login é só leitura.
 
 Para habilitar:
 

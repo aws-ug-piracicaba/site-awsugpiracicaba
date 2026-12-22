@@ -188,3 +188,37 @@ create policy "authenticated can manage campaigns"
   to authenticated
   using (true)
   with check (true);
+
+-- Perfil de cada usuário do painel (nome de exibição, avatar) — cada um só
+-- enxerga e edita o próprio perfil. A senha e o e-mail de login continuam
+-- no Supabase Auth, não aqui; isso é só o "complemento" do perfil.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  display_name text,
+  avatar_emoji text not null default '🙂',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "users can read own profile" on public.profiles;
+create policy "users can read own profile"
+  on public.profiles
+  for select
+  to authenticated
+  using (auth.uid() = id);
+
+drop policy if exists "users can insert own profile" on public.profiles;
+create policy "users can insert own profile"
+  on public.profiles
+  for insert
+  to authenticated
+  with check (auth.uid() = id);
+
+drop policy if exists "users can update own profile" on public.profiles;
+create policy "users can update own profile"
+  on public.profiles
+  for update
+  to authenticated
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
