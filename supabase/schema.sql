@@ -54,25 +54,26 @@ create policy "public can insert with consent"
   to anon
   with check (consent = true);
 
--- Painel administrativo (/admin): qualquer usuário autenticado pode ler e
--- avaliar as propostas. Não existe cadastro público de conta — o único jeito
--- de virar "authenticated" é um admin criar o usuário direto no painel do
--- Supabase (Authentication → Users), então isso já restringe o acesso a
--- quem a liderança do grupo decidir convidar.
+-- Painel administrativo (/admin): só quem tiver profiles.is_admin = true pode
+-- ler e avaliar as propostas (ver bloco "is_admin" mais abaixo). Isto NÃO
+-- depende só de "authenticated" — autocadastro de conta, se estiver ligado
+-- no projeto Supabase, não basta mais pra acessar o painel.
 drop policy if exists "authenticated can read submissions" on public.speaker_submissions;
-create policy "authenticated can read submissions"
+drop policy if exists "admins can read submissions" on public.speaker_submissions;
+create policy "admins can read submissions"
   on public.speaker_submissions
   for select
   to authenticated
-  using (true);
+  using (public.is_admin(auth.uid()));
 
 drop policy if exists "authenticated can review submissions" on public.speaker_submissions;
-create policy "authenticated can review submissions"
+drop policy if exists "admins can review submissions" on public.speaker_submissions;
+create policy "admins can review submissions"
   on public.speaker_submissions
   for update
   to authenticated
-  using (true)
-  with check (true);
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
 
 -- Cache dos dados públicos do Meetup (descrição do grupo + eventos),
 -- sincronizado periodicamente por scripts/sync-meetup.mjs (rodando via
@@ -120,12 +121,13 @@ create policy "public can read manual events"
   using (true);
 
 drop policy if exists "authenticated can manage manual events" on public.manual_events;
-create policy "authenticated can manage manual events"
+drop policy if exists "admins can manage manual events" on public.manual_events;
+create policy "admins can manage manual events"
   on public.manual_events
   for all
   to authenticated
-  using (true)
-  with check (true);
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
 
 -- Histórico diário do total de membros do grupo no Meetup, capturado por
 -- scripts/sync-meetup.mjs (service role key) a partir da data em que este
@@ -142,11 +144,12 @@ create table if not exists public.member_count_history (
 alter table public.member_count_history enable row level security;
 
 drop policy if exists "authenticated can read member count history" on public.member_count_history;
-create policy "authenticated can read member count history"
+drop policy if exists "admins can read member count history" on public.member_count_history;
+create policy "admins can read member count history"
   on public.member_count_history
   for select
   to authenticated
-  using (true);
+  using (public.is_admin(auth.uid()));
 
 -- Cadastro de newsletter no site público (Contact.astro) — o Meetup não
 -- expõe e-mail de membro nenhum, então essa é a única lista própria de
@@ -169,11 +172,12 @@ create policy "public can insert with consent"
   with check (consent = true);
 
 drop policy if exists "authenticated can read newsletter subscribers" on public.newsletter_subscribers;
-create policy "authenticated can read newsletter subscribers"
+drop policy if exists "admins can read newsletter subscribers" on public.newsletter_subscribers;
+create policy "admins can read newsletter subscribers"
   on public.newsletter_subscribers
   for select
   to authenticated
-  using (true);
+  using (public.is_admin(auth.uid()));
 
 -- Campanhas de crescimento (ex.: "dobrar membros em 30 dias"), cadastradas
 -- e geridas só pelo painel (/admin/campanhas) — não tem leitura pública,
@@ -192,12 +196,13 @@ create table if not exists public.campaigns (
 alter table public.campaigns enable row level security;
 
 drop policy if exists "authenticated can manage campaigns" on public.campaigns;
-create policy "authenticated can manage campaigns"
+drop policy if exists "admins can manage campaigns" on public.campaigns;
+create policy "admins can manage campaigns"
   on public.campaigns
   for all
   to authenticated
-  using (true)
-  with check (true);
+  using (public.is_admin(auth.uid()))
+  with check (public.is_admin(auth.uid()));
 
 -- Perfil de cada usuário do painel (nome de exibição, avatar) — cada um só
 -- enxerga e edita o próprio perfil. A senha e o e-mail de login continuam
@@ -232,3 +237,53 @@ create policy "users can update own profile"
   to authenticated
   using (auth.uid() = id)
   with check (auth.uid() = id);
+
+-- Quem é admin de verdade. Essencial: a policy "users can update own
+-- profile" acima restringe qual LINHA (a própria), não quais COLUNAS — sem o
+-- trigger abaixo, qualquer usuário autenticado poderia só fazer
+-- `upsert({id: auth.uid(), is_admin: true})` e virar admin na própria mão.
+-- Achado no regressivo (AUPS-18): autocadastro de conta aberto no projeto
+-- Supabase, combinado com o painel/policies anteriores que só checavam
+-- "authenticated" (não "é admin"), permitia isso pra qualquer visitante.
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+
+-- `security definer` + search_path fixo: função roda com privilégio do dono
+-- (não do chamador), então ler profiles aqui não reaplica a RLS da própria
+-- tabela — sem isso, usar esta função DENTRO de uma policy de profiles
+-- causaria recursão infinita.
+create or replace function public.is_admin(user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce((select is_admin from public.profiles where id = user_id), false);
+$$;
+
+create or replace function public.lock_profiles_is_admin()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+  -- Roda pra qualquer escrita que passe pela API do Supabase (PostgREST usa
+  -- o role "anon" ou "authenticated"); uma sessão rodada direto no SQL
+  -- Editor do dashboard usa outro role e não cai aqui — é assim que o
+  -- próprio responsável promove um admin de verdade (veja instrução no
+  -- card AUPS-18).
+  if current_setting('role', true) in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.is_admin := false;
+    elsif tg_op = 'UPDATE' then
+      new.is_admin := old.is_admin;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_lock_is_admin on public.profiles;
+create trigger profiles_lock_is_admin
+  before insert or update on public.profiles
+  for each row execute function public.lock_profiles_is_admin();

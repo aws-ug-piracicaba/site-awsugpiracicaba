@@ -152,14 +152,24 @@ const currentPath = Astro.url.pathname;
         }
 
         const user = data.session.user;
-        const emailEl = document.getElementById('admin-user-email');
-        if (emailEl) emailEl.textContent = user.email ?? '';
 
         const { data: profile } = await supabase
           .from('profiles')
-          .select('display_name, avatar_emoji')
+          .select('display_name, avatar_emoji, is_admin')
           .eq('id', user.id)
           .maybeSingle();
+
+        // A checagem de verdade é a RLS (profiles.is_admin, via policies no
+        // schema.sql) — isto aqui só evita mostrar a casca do painel pra
+        // quem não é admin antes de qualquer chamada à API falhar sozinha.
+        if (!profile?.is_admin) {
+          await supabase.auth.signOut();
+          window.location.href = '/admin/login';
+          return;
+        }
+
+        const emailEl = document.getElementById('admin-user-email');
+        if (emailEl) emailEl.textContent = user.email ?? '';
 
         const nameEl = document.getElementById('admin-user-name');
         const avatarEl = document.getElementById('admin-user-avatar');
