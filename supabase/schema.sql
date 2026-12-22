@@ -35,6 +35,16 @@ alter table public.speaker_submissions
 alter table public.speaker_submissions
   add constraint speaker_submissions_status_check check (status in ('pending', 'approved', 'rejected'));
 
+-- `level` só tinha validação no <select> do formulário público — como o
+-- insert é liberado pra anon direto na API REST (não só pelo formulário),
+-- um valor arbitrário passava sem essa trava. Se já existir alguma linha
+-- fora desses três valores, esta migração falha: corrija a linha antes de
+-- rodar de novo.
+alter table public.speaker_submissions
+  drop constraint if exists speaker_submissions_level_check;
+alter table public.speaker_submissions
+  add constraint speaker_submissions_level_check check (level in ('iniciante', 'intermediario', 'avancado'));
+
 alter table public.speaker_submissions enable row level security;
 
 drop policy if exists "public can insert with consent" on public.speaker_submissions;

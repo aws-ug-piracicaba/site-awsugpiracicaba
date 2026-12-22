@@ -88,7 +88,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <span class="submission-talk-title">${escapeHtml(submission.talk_title)}</span>
             </div>
             <div class="submission-summary-meta">
-              <span class="submission-badge level">${LEVEL_LABEL[submission.level] ?? submission.level}</span>
+              <span class="submission-badge level">${escapeHtml(LEVEL_LABEL[submission.level] ?? submission.level)}</span>
               <span class="submission-badge status-${submission.status}">${STATUS_LABEL[submission.status]}</span>
               <span class="submission-date">${formatDate(submission.created_at)}</span>
             </div>
