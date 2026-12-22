@@ -427,6 +427,14 @@ html[data-theme='dark'] .icon-moon { display: none; }
   color: var(--text-muted);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
 .honeypot {
   position: absolute;
   width: 1px;
@@ -458,8 +466,39 @@ html[data-theme='dark'] .icon-moon { display: none; }
 
 .contact-section {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 2rem;
+}
+
+.newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.newsletter-form .field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.newsletter-form input[type='email'] {
+  width: 100%;
+}
+
+.newsletter-form .field-row button {
+  width: 100%;
+  justify-content: center;
+}
+
+.newsletter-form .consent {
+  margin: 0.25rem 0;
+  font-size: 0.8rem;
+}
+
+.newsletter-form .form-status {
+  margin-top: 0.25rem;
+  text-align: left;
 }
 
 .contact-card {
@@ -644,6 +683,12 @@ body.translated-rtl {
   max-width: 60ch;
   margin-top: 1rem;
   margin-bottom: 0;
+}
+
+.mailing-section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0.75rem;
 }
 
 .admin-form {

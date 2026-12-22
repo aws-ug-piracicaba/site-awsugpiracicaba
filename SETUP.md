@@ -221,12 +221,13 @@ etapas; hoje tem:
   Meetup. Os eventos do Meetup continuam só de leitura aqui — eles são
   sobrescritos a cada sync automático, então editá-los aqui não faria
   diferença.
-- **Mailing** — lista os candidatos do Call for Papers, deixa selecionar
-  destinatários e escrever assunto/mensagem, e abre o Gmail (conta
-  `aws.ug.rmp@gmail.com`) numa nova aba já preenchido, com os destinatários
-  em cópia oculta, pra revisar e enviar manualmente. Nada é enviado
-  automaticamente, e só alcança quem já deu o e-mail diretamente (CfP) — o
-  Meetup não expõe e-mail de membro nenhum.
+- **Mailing** — lista os candidatos do Call for Papers e os inscritos na
+  newsletter do site, deixa selecionar destinatários dos dois grupos e
+  escrever assunto/mensagem, e abre o Gmail (conta `aws.ug.rmp@gmail.com`)
+  numa nova aba já preenchido, com os destinatários em cópia oculta, pra
+  revisar e enviar manualmente. Nada é enviado automaticamente, e só
+  alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
+  não expõe e-mail de membro nenhum.
 - **Dashboard** — tela inicial do painel (pra onde o login leva). Mostra o
   total atual de membros do grupo no Meetup e um gráfico da evolução desse
   total ao longo do tempo, capturado automaticamente 1x por dia desde que

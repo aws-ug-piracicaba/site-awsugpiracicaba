@@ -137,3 +137,30 @@ create policy "authenticated can read member count history"
   for select
   to authenticated
   using (true);
+
+-- Cadastro de newsletter no site público (Contact.astro) — o Meetup não
+-- expõe e-mail de membro nenhum, então essa é a única lista própria de
+-- e-mails além dos candidatos do Call for Papers. Usada como destinatários
+-- extra na tela de Mailing (/admin/mailing).
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  email text not null unique,
+  consent boolean not null default false
+);
+
+alter table public.newsletter_subscribers enable row level security;
+
+drop policy if exists "public can insert with consent" on public.newsletter_subscribers;
+create policy "public can insert with consent"
+  on public.newsletter_subscribers
+  for insert
+  to anon
+  with check (consent = true);
+
+drop policy if exists "authenticated can read newsletter subscribers" on public.newsletter_subscribers;
+create policy "authenticated can read newsletter subscribers"
+  on public.newsletter_subscribers
+  for select
+  to authenticated
+  using (true);
