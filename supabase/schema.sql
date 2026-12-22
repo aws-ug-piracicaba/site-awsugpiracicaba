@@ -16,8 +16,24 @@ create table if not exists public.speaker_submissions (
   level text not null,
   format text,
   already_presented boolean not null default false,
-  consent boolean not null default false
+  consent boolean not null default false,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  review_notes text,
+  reviewed_at timestamptz
 );
+
+-- Colunas adicionadas depois que a tabela já existia em produção: rodar este
+-- script de novo num banco antigo também cobre esse caso (create table if
+-- not exists, acima, não adiciona coluna numa tabela já existente).
+alter table public.speaker_submissions
+  add column if not exists status text not null default 'pending',
+  add column if not exists review_notes text,
+  add column if not exists reviewed_at timestamptz;
+
+alter table public.speaker_submissions
+  drop constraint if exists speaker_submissions_status_check;
+alter table public.speaker_submissions
+  add constraint speaker_submissions_status_check check (status in ('pending', 'approved', 'rejected'));
 
 alter table public.speaker_submissions enable row level security;
 
@@ -27,6 +43,26 @@ create policy "public can insert with consent"
   for insert
   to anon
   with check (consent = true);
+
+-- Painel administrativo (/admin): qualquer usuário autenticado pode ler e
+-- avaliar as propostas. Não existe cadastro público de conta — o único jeito
+-- de virar "authenticated" é um admin criar o usuário direto no painel do
+-- Supabase (Authentication → Users), então isso já restringe o acesso a
+-- quem a liderança do grupo decidir convidar.
+drop policy if exists "authenticated can read submissions" on public.speaker_submissions;
+create policy "authenticated can read submissions"
+  on public.speaker_submissions
+  for select
+  to authenticated
+  using (true);
+
+drop policy if exists "authenticated can review submissions" on public.speaker_submissions;
+create policy "authenticated can review submissions"
+  on public.speaker_submissions
+  for update
+  to authenticated
+  using (true)
+  with check (true);
 
 -- Cache dos dados públicos do Meetup (descrição do grupo + eventos),
 -- sincronizado periodicamente por scripts/sync-meetup.mjs (rodando via

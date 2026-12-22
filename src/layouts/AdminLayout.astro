@@ -1,0 +1,100 @@
+---
+// Layout das páginas internas (/admin/*). Sem header/footer públicos, sem
+// tradução automática — é uma ferramenta pra quem organiza o grupo, não pra
+// visitante. Protege o acesso no navegador: se não houver sessão do Supabase
+// Auth, redireciona pro login antes de renderizar qualquer dado.
+import { site } from '../data/site.config';
+import '../styles/global.css';
+
+const { title = 'Painel' } = Astro.props;
+
+const menu = [
+  { href: '/admin/palestrantes', label: 'Palestrantes', enabled: true },
+  { href: '/admin/eventos', label: 'Eventos', enabled: false },
+  { href: '/admin/mailing', label: 'Mailing', enabled: false },
+  { href: '/admin/dashboard', label: 'Dashboard', enabled: false },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <title>{title} · Painel {site.shortName}</title>
+    <script is:inline>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body class="admin-body">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">{site.shortName}<span>Painel interno</span></div>
+        <nav class="admin-nav">
+          {
+            menu.map((item) =>
+              item.enabled ? (
+                <a href={item.href} class:list={['admin-nav-link', { active: currentPath === item.href }]}>
+                  {item.label}
+                </a>
+              ) : (
+                <span class="admin-nav-link disabled" title="Em breve">
+                  {item.label}
+                </span>
+              ),
+            )
+          }
+        </nav>
+        <div class="admin-sidebar-footer">
+          <button id="admin-theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema">
+            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+          </button>
+          <button id="admin-logout" class="button secondary admin-logout-button" type="button">Sair</button>
+        </div>
+      </aside>
+      <main class="admin-main">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      import { supabase } from '../lib/supabase';
+
+      const toggle = document.getElementById('admin-theme-toggle');
+      toggle?.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+
+      document.getElementById('admin-logout')?.addEventListener('click', () => {
+        // Redirect happens in onAuthStateChange below, once signOut() actually
+        // clears the session — avoids a race between two redirects.
+        supabase.auth.signOut();
+      });
+
+      (async () => {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          window.location.href = '/admin/login';
+        }
+      })();
+
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_OUT') {
+          window.location.href = '/admin/login';
+        }
+      });
+    </script>
+  </body>
+</html>

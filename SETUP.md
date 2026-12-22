@@ -204,7 +204,38 @@ Gera a pasta `dist/` com arquivos estáticos prontos.
 - **GitHub Pages**: 👤 publique o conteúdo de `dist/` numa branch `gh-pages`
   ou via Actions.
 
-## 8. Checklist antes de divulgar o site
+## 8. 👤🤖 Painel administrativo (`/admin`) — opcional
+
+Uma área interna, separada do site público, para a liderança do grupo gerir
+o dia a dia sem precisar abrir o Supabase direto. Só quem tem login
+consegue ver — não existe cadastro público. Vai sendo construída por
+etapas; hoje tem:
+
+- **Palestrantes** — lista as propostas do Call for Papers, filtra por
+  status (pendente/aprovado/rejeitado), e deixa aprovar, rejeitar ou anotar
+  cada uma, sem precisar do Supabase.
+
+(Eventos, Mailing e Dashboard ainda não existem — vêm em versões futuras
+deste template.)
+
+Para habilitar:
+
+1. 👤 Confirme que já rodou `supabase/schema.sql` **de novo** depois desta
+   versão do repositório (ele adiciona as colunas de status e as políticas
+   de acesso autenticado — é seguro rodar quantas vezes precisar).
+2. 👤 No painel do Supabase, em **Authentication**, confirme que o provedor
+   **Email** está ativado (vem ativado por padrão).
+3. 👤 Em **Authentication → Users → Add user**, crie uma conta (e-mail +
+   senha) para cada pessoa da organização que vai usar o painel. Não existe
+   tela de cadastro público — essa é a única porta de entrada.
+4. Acesse `/admin` no site (local ou publicado) e entre com esse e-mail e
+   senha.
+
+Qualquer conta criada assim tem acesso de leitura/edição às propostas do
+Call for Papers — é por isso que não existe cadastro público: só entra
+quem a liderança decidir convidar manualmente.
+
+## 9. Checklist antes de divulgar o site
 
 - [ ] Tema claro e escuro — logo sem faixa branca sobrando e com o texto
       ainda legível no escuro.
@@ -216,6 +247,8 @@ Gera a pasta `dist/` com arquivos estáticos prontos.
 - [ ] Trocar o navegador para outro idioma (ou `navigator.language` via
       devtools) e confirmar que o site traduz sozinho.
 - [ ] Redes sociais e e-mail reais em `site.config.ts` (não os de exemplo).
+- [ ] Se for usar o painel `/admin`: criar ao menos um usuário (passo 8.3) e
+      confirmar o login.
 
 ## Problemas comuns (já vistos e resolvidos nesse projeto)
 
@@ -233,6 +266,10 @@ Gera a pasta `dist/` com arquivos estáticos prontos.
   uma vez sem perceber, confira qual projeto tem deployments de verdade
   (**Deployments** não vazio) antes de configurar variáveis — é nele que
   elas precisam estar.
+- **"E-mail ou senha incorretos" no `/admin`, mesmo com a senha certa** → o
+  usuário não foi criado em **Authentication → Users** do Supabase (passo
+  8.3), ou o provedor **Email** está desativado em **Authentication →
+  Providers**.
 
 ## Forkando para outro User Group
 
