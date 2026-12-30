@@ -66,6 +66,7 @@ export const site = {
                              // ainda não tiver "sobre nós" sincronizado
   social: { instagram: '...', linkedin: '...' },
   contactEmail: '...',
+  mailingAccount: '...',    // conta de Gmail que o painel abre no Mailing
   meetup: {
     urlname: '...',    // a parte final da URL do grupo no Meetup
     groupUrl: '...',   // URL completa do grupo
@@ -223,7 +224,7 @@ etapas; hoje tem:
   diferença.
 - **Mailing** — lista os candidatos do Call for Papers e os inscritos na
   newsletter do site, deixa selecionar destinatários dos dois grupos e
-  escrever assunto/mensagem, e abre o Gmail (conta `aws.ug.rmp@gmail.com`)
+  escrever assunto/mensagem, e abre o Gmail (conta em `mailingAccount`, no `site.config.ts`)
   numa nova aba já preenchido, com os destinatários em cópia oculta, pra
   revisar e enviar manualmente. Nada é enviado automaticamente, e só
   alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
@@ -253,12 +254,23 @@ Para habilitar:
 3. 👤 Em **Authentication → Users → Add user**, crie uma conta (e-mail +
    senha) para cada pessoa da organização que vai usar o painel. Não existe
    tela de cadastro público — essa é a única porta de entrada.
-4. Acesse `/admin` no site (local ou publicado) e entre com esse e-mail e
-   senha.
+4. 👤 Torne essa conta administradora. Só dá para fazer pelo **SQL Editor** do
+   Supabase, de propósito: assim ninguém se promove pelo site. Troque o
+   e-mail e rode:
+   ```sql
+   insert into public.profiles (id, is_admin)
+   select id, true from auth.users where email = 'email-da-conta@exemplo.com'
+   on conflict (id) do update set is_admin = true
+   returning id, is_admin;
+   ```
+   Tem que voltar uma linha com `is_admin = true`. Se não voltar nenhuma, o
+   e-mail não bate com o do passo 3.
+5. Acesse `/admin` no site (local ou publicado) e entre com esse e-mail e
+   senha. Se aparecer que a conta "ainda não é administradora", falta o
+   passo 4.
 
-Qualquer conta criada assim tem acesso de leitura/edição às propostas do
-Call for Papers — é por isso que não existe cadastro público: só entra
-quem a liderança decidir convidar manualmente.
+Conta criada sem o passo 4 não vê nada do painel: quem libera é a coluna
+`is_admin`, conferida pelo banco em cada leitura e gravação.
 
 ## 9. Checklist antes de divulgar o site
 
@@ -273,7 +285,7 @@ quem a liderança decidir convidar manualmente.
       devtools) e confirmar que o site traduz sozinho.
 - [ ] Redes sociais e e-mail reais em `site.config.ts` (não os de exemplo).
 - [ ] Se for usar o painel `/admin`: criar ao menos um usuário (passo 8.3) e
-      confirmar o login.
+      torná-lo administrador (passo 8.4) e confirmar o login.
 
 ## Problemas comuns (já vistos e resolvidos nesse projeto)
 
