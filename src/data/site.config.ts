@@ -21,7 +21,11 @@ export const site = {
     linkedin: 'https://linkedin.com/company/aws-user-group-piracicaba',
   },
 
+  // E-mail público, mostrado na seção de contato do site.
   contactEmail: 'contato@awsugpiracicaba.com.br',
+
+  // Conta de Gmail que o painel abre para enviar o Mailing (/admin/mailing).
+  mailingAccount: 'aws.ug.rmp@gmail.com',
 
   meetup: {
     // urlname do grupo no meetup.com (a parte final da URL do grupo).
