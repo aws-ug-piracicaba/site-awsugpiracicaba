@@ -41,12 +41,16 @@ function extractEventConnection(groupEntity, statusMarker) {
   return key ? groupEntity[key] : null;
 }
 
-// O total de membros não tem um nome de campo fixo no estado Apollo da
-// página — procura primeiro uma conexão "memberships(...)" com contagem
-// (mesmo padrão usado para eventos), depois alguns nomes de campo escalar
-// conhecidos. Se nada bater, retorna null e a captura de métricas é só
-// pulada (não derruba o resto do sync).
-function extractMemberCount(groupEntity) {
+// O total de membros fica em stats.memberCounts.all (visto na página pública
+// em 30/12/2026). Os formatos seguintes são reserva, para o caso de o Meetup
+// mudar o campo: uma conexão "memberships(...)" com contagem (mesmo padrão
+// usado para eventos) e alguns nomes de campo escalar. Se nada bater, retorna
+// null e a captura de métricas é só pulada (não derruba o resto do sync).
+function extractMemberCount(state, groupEntity) {
+  const stats = resolveRef(state, groupEntity.stats);
+  const memberCounts = resolveRef(state, stats?.memberCounts);
+  if (typeof memberCounts?.all === 'number') return memberCounts.all;
+
   for (const [key, value] of Object.entries(groupEntity)) {
     if (/^memberships\(/i.test(key) && value && typeof value === 'object') {
       if (typeof value.count === 'number') return value.count;
@@ -145,7 +149,7 @@ async function main() {
   // Métrica secundária e best-effort: se não achar ou não conseguir gravar,
   // só avisa — não falha o sync principal (about + eventos), que já rodou
   // com sucesso acima.
-  const memberCount = extractMemberCount(group);
+  const memberCount = extractMemberCount(state, group);
   if (memberCount == null) {
     console.warn('[sync-meetup] Aviso: não encontrei o total de membros na página — pulando captura de métricas.');
     return;
