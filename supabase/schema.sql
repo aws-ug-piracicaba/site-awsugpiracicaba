@@ -141,7 +141,14 @@ create policy "public can insert with consent"
   on public.speaker_submissions
   for insert
   to anon
-  with check (consent = true);
+  -- A API aceita qualquer coluna, não só as do formulário: sem as três
+  -- condições abaixo, uma proposta poderia entrar já aprovada.
+  with check (
+    consent = true
+    and status = 'pending'
+    and review_notes is null
+    and reviewed_at is null
+  );
 
 -- Painel administrativo (/admin): só quem tiver profiles.is_admin = true pode
 -- ler e avaliar as propostas (ver bloco "is_admin" mais abaixo). Isto NÃO
