@@ -69,6 +69,7 @@ export const site = {
   meetup: {
     urlname: '...',    // a parte final da URL do grupo no Meetup
     groupUrl: '...',   // URL completa do grupo
+    titlePrefix: '...', // começo repetido nos títulos dos eventos, se houver ('' = nenhum)
   },
 } as const;
 ```
@@ -156,6 +157,11 @@ mais recente, sem precisar rebuildar.
    ```bash
    SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... MEETUP_URLNAME=seu-grupo node scripts/sync-meetup.mjs
    ```
+
+O topo da página usa os mesmos dados: um carrossel com até 3 eventos em
+aberto ou, sem nenhum, um banner com os últimos encontros. O que é "em aberto"
+é decidido na hora da visita (evento que já começou sai sozinho), sem esperar
+a próxima sincronização.
 
 Se o grupo mudar de urlname no Meetup, atualize `meetup.urlname` em
 `src/data/site.config.ts` — o workflow usa esse mesmo valor por padrão (ou

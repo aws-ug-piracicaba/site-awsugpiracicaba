@@ -27,5 +27,8 @@ export const site = {
     // urlname do grupo no meetup.com (a parte final da URL do grupo).
     urlname: 'aws-ug-regiao-metropolitana-de-piracicaba',
     groupUrl: 'https://www.meetup.com/pt-br/aws-ug-regiao-metropolitana-de-piracicaba/',
+    // Começo repetido nos títulos do Meetup. O banner de encontros passados tira
+    // isto (e o "no/na/em" seguinte) para o nome do evento caber no celular.
+    titlePrefix: 'AWS UG Região Metropolitana de Piracicaba',
   },
 } as const;
