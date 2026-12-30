@@ -4,7 +4,7 @@
 export const group = {
   name: 'AWS User Group Piracicaba',
   // E-mail público, mostrado no site.
-  contactEmail: 'contato@awsugpiracicaba.com.br',
+  contactEmail: 'aws.ug.rmp@gmail.com',
   // Conta de Gmail do grupo: envia o Mailing e recebe a cópia das propostas.
   mailingAccount: 'aws.ug.rmp@gmail.com',
   // Endereço público, usado nos links que saem por e-mail.

@@ -19,8 +19,8 @@ export const site = {
   ],
 
   social: {
-    instagram: 'https://instagram.com/awsugpiracicaba',
-    linkedin: 'https://linkedin.com/company/aws-user-group-piracicaba',
+    instagram: 'https://www.instagram.com/aws.ug.rmpira/',
+    linkedin: 'https://www.linkedin.com/company/aws-ug-regiao-metropolitana-de-piracicaba',
   },
 
   // E-mail público, mostrado na seção de contato do site.
