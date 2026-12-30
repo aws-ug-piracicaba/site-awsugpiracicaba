@@ -237,10 +237,10 @@ etapas; hoje tem:
   diferença.
 - **Mailing** — lista os candidatos do Call for Papers e os inscritos na
   newsletter do site, deixa selecionar destinatários dos dois grupos e
-  escrever assunto/mensagem, e abre o Gmail (conta em `mailingAccount`, no `group.js`)
-  numa nova aba já preenchido, com os destinatários em cópia oculta, pra
-  revisar e enviar manualmente. Nada é enviado automaticamente, e só
-  alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
+  escrever assunto/mensagem. Envia direto, se o passo 10 estiver feito, ou
+  abre o Gmail (conta em `mailingAccount`, no `group.js`) numa nova aba já
+  preenchido, com os destinatários em cópia oculta, pra revisar e enviar
+  manualmente. Só alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
   não expõe e-mail de membro nenhum.
 - **Campanhas** — fora do menu por enquanto (`src/data/panel-menus.ts`); a
   tela e os dados continuam existindo. É o cadastro de campanhas de
@@ -322,7 +322,36 @@ O link de criar senha vence no prazo de **Authentication → Sign In / Providers
 As funções de `api/` rodam na Vercel. Em hospedagem só de arquivos, o site
 funciona, mas o cadastro de usuário não.
 
-## 10. Checklist antes de divulgar o site
+## 10. 👤 Envio de e-mail pela conta do Gmail
+
+Com isto ligado:
+
+- cada proposta do Call for Papers manda uma cópia para a conta de Gmail
+  do grupo (`mailingAccount`, em `src/data/group.js`) e para todos os
+  Administradores do painel;
+- o **Mailing** envia direto, um e-mail por pessoa, com link de descadastro;
+- quem é cadastrado em **Usuários** recebe o link para criar a senha.
+
+Sem isto, nada quebra: a proposta fica gravada, o Mailing abre o Gmail e o link
+de senha aparece na tela para copiar.
+
+É grátis. O Gmail comum aceita cerca de 500 destinatários por dia.
+
+1. Entre em <https://myaccount.google.com> com essa conta do grupo e ligue a
+   **Verificação em duas etapas**, em **Segurança**. O Google só libera senha de
+   app com ela ligada.
+2. Abra <https://myaccount.google.com/apppasswords>, crie uma senha de app com o
+   nome "Site" e copie as 16 letras.
+3. Na Vercel, crie a variável `GMAIL_APP_PASSWORD` com esse valor, **Sensitive**
+   e só para **Production**. Precisa também da chave do passo 9.
+4. Faça um **Redeploy**.
+
+Trocar a senha da conta do Google cancela as senhas de app: aí é só criar outra
+e atualizar a Vercel. Para enviar por outra conta de Gmail, defina também
+`GMAIL_USER`. Para usar outro provedor no lugar do Gmail, defina
+`SMTP_URL` (`smtps://usuario:senha@servidor`).
+
+## 11. Checklist antes de divulgar o site
 
 - [ ] Tema claro e escuro — logo sem faixa branca sobrando e com o texto
       ainda legível no escuro.
