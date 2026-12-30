@@ -1,9 +1,11 @@
-// Tudo que muda de um User Group para o outro mora aqui.
-// Forkou o projeto para o seu grupo? Comece editando este arquivo e trocando
-// a logo em public/.
+// Tudo que muda de um User Group para o outro mora aqui (nome, e-mails e
+// endereço ficam em group.js, porque o servidor também usa).
+// Forkou o projeto para o seu grupo? Comece editando estes dois arquivos e
+// trocando a logo em public/.
+import { group } from './group.js';
 
 export const site = {
-  groupName: 'AWS User Group Piracicaba',
+  groupName: group.name,
   shortName: 'AWS UG Piracicaba',
   tagline: 'Comunidade de nuvem em Piracicaba e região.',
 
@@ -22,10 +24,10 @@ export const site = {
   },
 
   // E-mail público, mostrado na seção de contato do site.
-  contactEmail: 'contato@awsugpiracicaba.com.br',
+  contactEmail: group.contactEmail,
 
   // Conta de Gmail que o painel abre para enviar o Mailing (/admin/mailing).
-  mailingAccount: 'aws.ug.rmp@gmail.com',
+  mailingAccount: group.mailingAccount,
 
   meetup: {
     // urlname do grupo no meetup.com (a parte final da URL do grupo).
