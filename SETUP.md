@@ -6,8 +6,9 @@ para outro grupo copiar e colocar no ar com o mínimo de esforço manual.
 
 É um site estático (Astro) — builda para HTML/CSS/JS puro e sobe em qualquer
 hospedagem: FTP tradicional (ex.: King Host), Vercel, Netlify, Cloudflare
-Pages, GitHub Pages. Tudo que tem custo (Supabase, GitHub Actions, Vercel)
-roda no free tier.
+Pages, GitHub Pages. Só o que precisa de servidor (pasta `api/`, passo 9)
+depende da Vercel. Tudo que tem custo (Supabase, GitHub Actions, Vercel) roda
+no free tier.
 
 O que já vem pronto, sem nenhuma configuração:
 
@@ -54,19 +55,24 @@ Abre em `http://localhost:4321`.
 
 ## 2. 🤖 Dados do grupo
 
-Edite `src/data/site.config.ts`:
+Em `src/data/group.js` ficam o nome, os e-mails e o endereço do site, porque o
+servidor também usa:
+
+- `contactEmail` — e-mail público, mostrado no site.
+- `mailingAccount` — conta de Gmail do grupo: envia o Mailing e recebe a cópia
+  das propostas.
+- `url` — endereço público, usado nos links que saem por e-mail.
+
+O resto fica em `src/data/site.config.ts`:
 
 ```ts
 export const site = {
-  groupName: 'AWS User Group <Cidade>',
   shortName: 'AWS UG <Cidade>',
   tagline: '...',
   description: '...',       // <title>, meta description, compartilhamento
   history: ['...', '...'],  // parágrafos; só aparecem se o Meetup (passo 4)
                              // ainda não tiver "sobre nós" sincronizado
   social: { instagram: '...', linkedin: '...' },
-  contactEmail: '...',
-  mailingAccount: '...',    // conta de Gmail que o painel abre no Mailing
   meetup: {
     urlname: '...',    // a parte final da URL do grupo no Meetup
     groupUrl: '...',   // URL completa do grupo
@@ -215,7 +221,8 @@ Gera a pasta `dist/` com arquivos estáticos prontos.
 
 Uma área interna, separada do site público, para a liderança do grupo gerir
 o dia a dia sem precisar abrir o Supabase direto. Só quem tem login
-consegue ver — não existe cadastro público. Vai sendo construída por
+consegue ver, e cada pessoa vê só os menus do perfil dela — não existe
+cadastro público. Vai sendo construída por
 etapas; hoje tem:
 
 - **Palestrantes** — lista as propostas do Call for Papers, filtra por
@@ -230,15 +237,16 @@ etapas; hoje tem:
   diferença.
 - **Mailing** — lista os candidatos do Call for Papers e os inscritos na
   newsletter do site, deixa selecionar destinatários dos dois grupos e
-  escrever assunto/mensagem, e abre o Gmail (conta em `mailingAccount`, no `site.config.ts`)
+  escrever assunto/mensagem, e abre o Gmail (conta em `mailingAccount`, no `group.js`)
   numa nova aba já preenchido, com os destinatários em cópia oculta, pra
   revisar e enviar manualmente. Nada é enviado automaticamente, e só
   alcança quem já deu o e-mail diretamente (CfP ou newsletter) — o Meetup
   não expõe e-mail de membro nenhum.
-- **Campanhas** — cadastro de campanhas de crescimento (nome, tipo de meta
-  "Pessoas" ou "Eventos", valor atual, meta, data início e fim). As que
-  estiverem dentro do período aparecem como "ativas", com progresso, no
-  Dashboard.
+- **Campanhas** — fora do menu por enquanto (`src/data/panel-menus.ts`); a
+  tela e os dados continuam existindo. É o cadastro de campanhas de
+  crescimento (nome, tipo de meta "Pessoas" ou "Eventos", valor atual, meta,
+  data início e fim). As que estiverem dentro do período aparecem como
+  "ativas", com progresso, no Dashboard.
 - **Dashboard** — tela inicial do painel (pra onde o login leva). Mostra as
   campanhas ativas no momento (se houver alguma cadastrada em Campanhas), o
   total atual de membros do grupo no Meetup e um gráfico da evolução desse
@@ -246,6 +254,8 @@ etapas; hoje tem:
   esta versão entrou no ar (não existe histórico retroativo — o Meetup não
   expõe isso sem conta Pro). É uma aproximação do total acumulado, não o
   detalhe fino de quem entrou e quem saiu.
+- **Usuários** — só para Administrador: cadastra pessoas, escolhe o perfil,
+  libera e retira o acesso.
 - **Perfil** — clicando no próprio nome/e-mail no rodapé do menu lateral,
   abre `/admin/perfil`: nome de exibição e avatar (aparecem no menu),
   troca de senha. O e-mail de login é só leitura.
@@ -257,12 +267,9 @@ Para habilitar:
    de acesso autenticado — é seguro rodar quantas vezes precisar).
 2. 👤 No painel do Supabase, em **Authentication**, confirme que o provedor
    **Email** está ativado (vem ativado por padrão).
-3. 👤 Em **Authentication → Users → Add user**, crie uma conta (e-mail +
-   senha) para cada pessoa da organização que vai usar o painel. Não existe
-   tela de cadastro público — essa é a única porta de entrada.
-4. 👤 Torne essa conta administradora. Só dá para fazer pelo **SQL Editor** do
-   Supabase, de propósito: assim ninguém se promove pelo site. Troque o
-   e-mail e rode:
+3. 👤 Só para o **primeiro Administrador**: em **Authentication → Users → Add
+   user**, crie a sua conta, com **Auto Confirm User** marcado. Depois, no
+   **SQL Editor**, troque o e-mail e rode:
    ```sql
    insert into public.profiles (id, is_admin)
    select id, true from auth.users where email = 'email-da-conta@exemplo.com'
@@ -270,15 +277,46 @@ Para habilitar:
    returning id, is_admin;
    ```
    Tem que voltar uma linha com `is_admin = true`. Se não voltar nenhuma, o
-   e-mail não bate com o do passo 3.
-5. Acesse `/admin` no site (local ou publicado) e entre com esse e-mail e
-   senha. Se aparecer que a conta "ainda não é administradora", falta o
-   passo 4.
+   e-mail não bate com o da conta criada.
+4. Acesse `/admin` e entre com esse e-mail e senha. Se aparecer que a conta
+   "não tem acesso ao painel", falta o passo 3.
+5. As outras pessoas você cadastra no próprio painel, em **Usuários** (precisa
+   do passo 9). Lá também se troca o perfil, se retira o acesso e se gera um
+   link novo para quem esqueceu a senha.
 
-Conta criada sem o passo 4 não vê nada do painel: quem libera é a coluna
-`is_admin`, conferida pelo banco em cada leitura e gravação.
+Perfis:
 
-## 9. Checklist antes de divulgar o site
+- **Administrador** vê todos os menus e cuida dos usuários. O banco não deixa
+  o painel ficar sem nenhum: para trocar o único, promova o novo antes.
+- **Operador** vê só os menus marcados em **Usuários → Menus de cada perfil**.
+  Começa com Palestrantes, Eventos e Dashboard.
+
+A regra vale no banco (`can_access()` em `supabase/schema.sql`), não só na
+tela. Para criar outro perfil, inclua uma linha em `public.panel_roles`; ele
+aparece sozinho em **Usuários**.
+
+## 9. 👤 Chave do servidor
+
+Cadastrar usuário exige a chave de serviço do Supabase, que dá acesso total ao
+banco. Ela fica só no servidor da Vercel, usada pelas funções da pasta `api/`.
+Sem ela, o site e o resto do painel funcionam; só o cadastro de usuário avisa
+que falta configurar.
+
+1. No Supabase, em **Project Settings → API Keys**, copie a **secret key**
+   (`sb_secret_...`) ou, na notação antiga, a **service_role**.
+2. Na Vercel, no projeto do site, em **Settings → Environment Variables**, crie
+   `SUPABASE_SERVICE_ROLE_KEY` com esse valor, marcada como **Sensitive** e só
+   para **Production**. Nunca use o prefixo `PUBLIC_`: ele manda a variável
+   para o navegador.
+3. Faça um **Redeploy**: variável nova só vale a partir do próximo deploy.
+
+O link de criar senha vence no prazo de **Authentication → Sign In / Providers
+→ Email → Email OTP Expiration** do Supabase (1 hora, se ninguém mudou).
+
+As funções de `api/` rodam na Vercel. Em hospedagem só de arquivos, o site
+funciona, mas o cadastro de usuário não.
+
+## 10. Checklist antes de divulgar o site
 
 - [ ] Tema claro e escuro — logo sem faixa branca sobrando e com o texto
       ainda legível no escuro.
@@ -289,9 +327,10 @@ Conta criada sem o passo 4 não vê nada do painel: quem libera é a coluna
       passados, em subseções separadas).
 - [ ] Trocar o navegador para outro idioma (ou `navigator.language` via
       devtools) e confirmar que o site traduz sozinho.
-- [ ] Redes sociais e e-mail reais em `site.config.ts` (não os de exemplo).
-- [ ] Se for usar o painel `/admin`: criar ao menos um usuário (passo 8.3) e
-      torná-lo administrador (passo 8.4) e confirmar o login.
+- [ ] Redes sociais em `site.config.ts` e e-mails em `group.js` reais (não os
+      de exemplo).
+- [ ] Se for usar o painel `/admin`: criar o primeiro Administrador
+      (passo 8.3) e confirmar o login.
 
 ## Problemas comuns (já vistos e resolvidos nesse projeto)
 
@@ -320,3 +359,12 @@ Esse repositório foi feito para ser copiado — de preferência para uma conta
 ou organização própria do grupo (não a conta pessoal de quem configurou),
 assim o site não fica preso a uma pessoa específica. Dê fork, siga os passos
 1 a 7 com os dados do seu grupo, e você tem um site no ar.
+
+## Testes
+
+O `supabase/schema.sql` tem testes de acesso (quem lê, quem grava, quem é
+recusado), que rodam num PostgreSQL local descartável, nunca no Supabase:
+
+```bash
+tests/db/run.sh
+```
